@@ -1,5 +1,11 @@
 import { DX, DY, type BlockDef, type Level, type Move, type State, type UndoStep } from './types';
 
+function arrowAllowsGate(arrow: BlockDef['arrow'], side: number): boolean {
+  if (arrow === 'H') return side === 1 || side === 3;
+  if (arrow === 'V') return side === 0 || side === 2;
+  return true;
+}
+
 export function getBlockCells(s: State, b: number): [number, number][] {
   return s.customCells?.[b] ?? s.lv.blocks[b].cells;
 }
@@ -128,6 +134,7 @@ export function exitGateAt(
     const g = lv.gates[gi];
     const gIce = gateIceArr ? gateIceArr[gi] : g.ice;
     if ((!isWild && g.color !== d.color) || gIce > exits) continue;
+    if (!arrowAllowsGate(d.arrow, g.side)) continue;
     const horizontalEdge = g.side === 0 || g.side === 2;
     const lo = horizontalEdge ? minX : minY;
     const hi = horizontalEdge ? maxX : maxY;
@@ -198,6 +205,7 @@ export function canExitAtBorder(s: State, b: number): number {
   for (let gi = 0; gi < s.lv.gates.length; gi++) {
     const g = s.lv.gates[gi];
     if ((!wild && g.color !== d.color) || getGateIce(s, gi) > s.exits) continue;
+    if (!arrowAllowsGate(d.arrow, g.side)) continue;
     const horizontalEdge = g.side === 0 || g.side === 2;
     const lo = horizontalEdge ? minX : minY;
     const hi = horizontalEdge ? maxX : maxY;
@@ -287,13 +295,15 @@ export function restoreSnapshot(s: State, snap: UndoStep): void {
 
 export function blockHasReachableGate(s: State, b: number): boolean {
   if (!s.alive[b]) return false;
-  if (isBlockWild(s, b)) return s.lv.gates.length > 0;
+  const d = s.lv.blocks[b];
+  if (isBlockWild(s, b)) return s.lv.gates.some((g) => arrowAllowsGate(d.arrow, g.side));
   const cells = getBlockCells(s, b);
-  const color = s.lv.blocks[b].color;
+  const color = d.color;
   const extX = Math.max(...cells.map((c) => c[0])) - Math.min(...cells.map((c) => c[0])) + 1;
   const extY = Math.max(...cells.map((c) => c[1])) - Math.min(...cells.map((c) => c[1])) + 1;
   return s.lv.gates.some((g) => {
     if (g.color !== color) return false;
+    if (!arrowAllowsGate(d.arrow, g.side)) return false;
     const req = g.side % 2 === 0 ? extX : extY;
     return req <= g.len;
   });
