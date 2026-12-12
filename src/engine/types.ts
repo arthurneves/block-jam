@@ -32,6 +32,12 @@ export interface LevelMeta {
   fill: number;
   par?: number;
   parIsEstimate?: boolean;
+  /** Generator that produced the level ('dense-v4' | undefined for legacy). */
+  engine?: string;
+  /** Minimum unit moves before ANY block can exit (99 = very deep / search cap reached). */
+  firstExit?: number;
+  /** Blocks removed by the repair loop of the dense generator. */
+  blocksRemoved?: number;
 }
 
 export interface Level {
@@ -92,6 +98,20 @@ export interface Params {
   iceBlockP: number;
   iceGateP: number;
   minDist: number;
+  // --- dense-pack generator (v4). When fillTarget is undefined the legacy generator is used. ---
+  /** Target share of free cells covered by blocks BEFORE the repair loop (final fill is a bit lower). */
+  fillTarget?: number;
+  minBlocks?: number;
+  maxBlocks?: number;
+  /** Minimum unit moves before the first block can exit. */
+  minFirstExit?: number;
+  /** Max blocks that may leave without moving any other block. */
+  maxFreeExits?: number;
+  /** Repair loop may drop at most (1 - minKeepRatio) of the packed blocks. */
+  minKeepRatio?: number;
+  maxRepairs?: number;
+  witnessCap?: number;
+  firstCap?: number;
 }
 
 export interface VerifyResult {

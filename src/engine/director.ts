@@ -1,10 +1,10 @@
 import type { Params } from './types';
 
-/** Sawtooth curve: every 5th level is Hard, every 10th is Boss. */
+/** Sawtooth curve: every 5th level is Hard, every 10th is Boss. Levels 1-2 keep the legacy gentle generator. */
 export function paramsForLevel(n: number): Params {
   const t = Math.min(1, (n - 1) / 80);
   const beat = n % 10 === 0 ? 1 : n % 5 === 0 ? 0.6 : 0;
-  const base = Math.round(5 + 3.5 * t + beat * 1);
+  const base = Math.round(5 + 3.5 * t + beat);
 
   // Vary board aspect ratios so layouts aren't always squares
   let w = base;
@@ -18,11 +18,9 @@ export function paramsForLevel(n: number): Params {
       w = Math.min(10, base + 1);
       h = Math.max(5, base - 1);
     } else if (aspect === 3) {
-      w = Math.max(5, base);
       h = Math.min(11, base + 2);
     } else if (aspect === 4) {
       w = Math.min(10, base + 2);
-      h = Math.max(5, base);
     }
   }
   w = Math.min(10, Math.max(5, w));
@@ -35,7 +33,7 @@ export function paramsForLevel(n: number): Params {
     nColors: Math.min(9, Math.round(3 + 5 * t + beat)),
     shapeTier: n < 3 ? 1 : n < 7 ? 2 : n < 18 ? 3 : 4,
     walls: n < 10 ? 0 : Math.round(1 + 3 * t),
-    // Strictly 1 gate per color so blocks don't get redundant escape routes
+    // Exactly 1 gate per color: extra gates only make levels easier
     gatesPerColor: [1, 1],
     shuffle: Math.round(14 + 34 * t + beat * 12),
     minExtra: n < 3 ? 0 : Math.min(0.85, 0.25 + 0.45 * t + beat * 0.15),
@@ -43,5 +41,15 @@ export function paramsForLevel(n: number): Params {
     iceBlockP: n < 20 ? 0 : 0.1 + 0.1 * t,
     iceGateP: n < 6 ? 0 : 0.15 + 0.2 * t,
     minDist: n < 3 ? 0 : 1,
+    // Dense-pack generator (v4) knobs; undefined fillTarget => legacy generator
+    fillTarget: n < 3 ? undefined : Math.min(0.68, 0.42 + 0.008 * (n - 3) + (n % 10 === 0 ? 0.03 : n % 5 === 0 ? 0.015 : 0)),
+    minBlocks: Math.round(5 + 13 * t + beat * 2),
+    maxBlocks: 40,
+    minFirstExit: n < 4 ? 0 : n < 10 ? 3 : Math.min(8, 4 + Math.floor(n / 14)),
+    maxFreeExits: n < 6 ? 1 : 0,
+    minKeepRatio: 0.75,
+    maxRepairs: 6,
+    witnessCap: 1200,
+    firstCap: 600,
   };
 }
