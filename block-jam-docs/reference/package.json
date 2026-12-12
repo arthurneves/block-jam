@@ -1,0 +1,14 @@
+{
+  "name": "block-jam-reference",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "fuzz": "tsx fuzz.ts",
+    "quick": "tsx quick.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
