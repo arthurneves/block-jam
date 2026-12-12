@@ -2,13 +2,110 @@ import { paramsForLevel } from './director';
 import { mulberry32, pick, ri, type Rng } from './rng';
 import { applyMove, canExit, canMove, exitGateAt, fits, initState, settle } from './rules';
 import { SHAPES } from './shapes';
-import { compactWitnessMacroCount, solve } from './solver';
+import { compactWitnessMacroCount, countFreeExits, solve } from './solver';
 import { DX, DY, type BlockDef, type Gate, type Level, type Move, type Params, type Side, type State } from './types';
 import { verify } from './verify';
 
-export const GEN_VERSION = 2;
+export const GEN_VERSION = 3;
 
-function mkGates(r: Rng, p: Params, w: number, h: number): Gate[] | null {
+type LayoutKind = 'open' | 'corners' | 'l-shape' | 'u-shape' | 'pillar' | 'choke';
+
+function buildLayoutWalls(r: Rng, w: number, h: number, index: number, extraWalls: number): boolean[] {
+  const walls = new Array<boolean>(w * h).fill(false);
+  const setWall = (x: number, y: number) => {
+    if (x >= 0 && x < w && y >= 0 && y < h) walls[y * w + x] = true;
+  };
+
+  let kind: LayoutKind = 'open';
+  if (index >= 4 && w >= 6 && h >= 6) {
+    const pool: LayoutKind[] = ['corners', 'l-shape', 'pillar', 'u-shape', 'choke', 'open'];
+    kind = pool[index % pool.length];
+  } else if (index >= 3 && w >= 5 && h >= 5) {
+    kind = index % 2 === 0 ? 'corners' : 'pillar';
+  }
+
+  if (kind === 'corners') {
+    // Chamfered / cross-like silhouette
+    const cutX = w >= 8 ? 2 : 1;
+    const cutY = h >= 8 ? 2 : 1;
+    for (let y = 0; y < cutY; y++) {
+      for (let x = 0; x < cutX; x++) {
+        setWall(x, y);
+        setWall(w - 1 - x, y);
+        setWall(x, h - 1 - y);
+        setWall(w - 1 - x, h - 1 - y);
+      }
+    }
+  } else if (kind === 'l-shape') {
+    // Cut a rectangular notch out of one corner
+    const cutW = Math.max(2, Math.floor(w * 0.35));
+    const cutH = Math.max(2, Math.floor(h * 0.35));
+    const corner = ri(r, 0, 3);
+    for (let dy = 0; dy < cutH; dy++) {
+      for (let dx = 0; dx < cutW; dx++) {
+        const x = corner === 0 || corner === 2 ? dx : w - 1 - dx;
+        const y = corner === 0 || corner === 1 ? dy : h - 1 - dy;
+        setWall(x, y);
+      }
+    }
+  } else if (kind === 'u-shape') {
+    // Cut a notch into the middle of one border
+    const side = ri(r, 0, 3);
+    const notchW = Math.max(2, Math.floor((side % 2 === 0 ? w : h) * 0.34));
+    const notchD = Math.max(2, Math.floor((side % 2 === 0 ? h : w) * 0.3));
+    if (side === 0 || side === 2) {
+      const sx = Math.floor((w - notchW) / 2);
+      for (let d = 0; d < notchD; d++) {
+        const y = side === 0 ? d : h - 1 - d;
+        for (let x = sx; x < sx + notchW; x++) setWall(x, y);
+      }
+    } else {
+      const sy = Math.floor((h - notchW) / 2);
+      for (let d = 0; d < notchD; d++) {
+        const x = side === 3 ? d : w - 1 - d;
+        for (let y = sy; y < sy + notchW; y++) setWall(x, y);
+      }
+    }
+  } else if (kind === 'pillar') {
+    // Central island forcing blocks to route around the middle
+    const pw = w >= 8 ? 2 : 1;
+    const ph = h >= 8 ? 2 : 1;
+    const sx = Math.floor((w - pw) / 2);
+    const sy = Math.floor((h - ph) / 2);
+    for (let y = sy; y < sy + ph; y++) {
+      for (let x = sx; x < sx + pw; x++) setWall(x, y);
+    }
+  } else if (kind === 'choke') {
+    // Two chambers connected by a central 2-3 cell passage
+    const verticalDivider = w >= h;
+    if (verticalDivider) {
+      const mx = Math.floor(w / 2);
+      const gap = Math.min(3, Math.max(2, Math.floor(h * 0.4)));
+      const gapStart = Math.floor((h - gap) / 2);
+      for (let y = 0; y < h; y++) {
+        if (y < gapStart || y >= gapStart + gap) setWall(mx, y);
+      }
+    } else {
+      const my = Math.floor(h / 2);
+      const gap = Math.min(3, Math.max(2, Math.floor(w * 0.4)));
+      const gapStart = Math.floor((w - gap) / 2);
+      for (let x = 0; x < w; x++) {
+        if (x < gapStart || x >= gapStart + gap) setWall(x, my);
+      }
+    }
+  } else {
+    // Open rectangle with a few interior walls
+    for (let i = 0; i < extraWalls; i++) {
+      const wx = w > 4 ? ri(r, 1, w - 2) : ri(r, 0, w - 1);
+      const wy = h > 4 ? ri(r, 1, h - 2) : ri(r, 0, h - 1);
+      setWall(wx, wy);
+    }
+  }
+
+  return walls;
+}
+
+function mkGates(r: Rng, p: Params, w: number, h: number, walls: boolean[]): Gate[] | null {
   const used: boolean[][] = [
     new Array(w).fill(false),
     new Array(h).fill(false),
@@ -16,16 +113,13 @@ function mkGates(r: Rng, p: Params, w: number, h: number): Gate[] | null {
     new Array(h).fill(false),
   ];
   const gates: Gate[] = [];
-  // T1: wider gate perimeter budget on large boards so dense blocks keep clear exit lanes
-  const budget = (w >= 8 ? 0.72 : 0.48) * 2 * (w + h);
 
   for (let c = 0; c < p.nColors; c++) {
-    let total = 0;
-    for (const g of gates) total += g.len;
-    const count = total > budget ? 1 : ri(r, p.gatesPerColor[0], p.gatesPerColor[1]);
+    // Strictly prefer 1 gate per color (p.gatesPerColor is [1, 1])
+    const count = ri(r, p.gatesPerColor[0], p.gatesPerColor[1]);
     for (let k = 0; k < count; k++) {
       let placed = false;
-      for (let tries = 0; tries < 48 && !placed; tries++) {
+      for (let tries = 0; tries < 64 && !placed; tries++) {
         const side = ri(r, 0, 3) as Side;
         const edgeLen = side % 2 === 0 ? w : h;
         const minLen =
@@ -34,12 +128,21 @@ function mkGates(r: Rng, p: Params, w: number, h: number): Gate[] | null {
             : p.shapeTier >= 3 && k === 0 && edgeLen >= 6
               ? 2
               : 1;
-        const maxLen = Math.min(w >= 9 ? 4 : 3, edgeLen - 1);
+        const maxLen = Math.min(w >= 9 ? 3 : 3, edgeLen - 1);
         const len = ri(r, Math.min(minLen, maxLen), maxLen);
         const start = ri(r, 0, edgeLen - len);
         let free = true;
         for (let i = start; i < start + len; i++) {
           if (used[side][i]) {
+            free = false;
+            break;
+          }
+          // Ensure the gate mouth (depth 0 and depth 1) is not blocked by layout walls
+          const x0 = side % 2 === 0 ? i : side === 3 ? 0 : w - 1;
+          const y0 = side % 2 === 0 ? (side === 0 ? 0 : h - 1) : i;
+          const x1 = x0 - DX[side];
+          const y1 = y0 - DY[side];
+          if (walls[y0 * w + x0] || (x1 >= 0 && x1 < w && y1 >= 0 && y1 < h && walls[y1 * w + x1])) {
             free = false;
             break;
           }
@@ -63,6 +166,14 @@ function shapeFitsGate(cells: [number, number][], g: Gate): boolean {
     if (cells[i][1] > maxY) maxY = cells[i][1];
   }
   return (g.side % 2 === 0 ? maxX + 1 : maxY + 1) <= g.len;
+}
+
+function gateAnchor(g: Gate, w: number, h: number): [number, number] {
+  const mid = g.start + (g.len - 1) * 0.5;
+  if (g.side === 0) return [mid, 0];
+  if (g.side === 2) return [mid, h - 1];
+  if (g.side === 3) return [0, mid];
+  return [w - 1, mid];
 }
 
 export function FALLBACK_LEVEL(index: number, seed: number): Level {
@@ -110,24 +221,21 @@ function tryGenerate(
   attempt: number
 ): Level | null {
   const { w, h } = p;
-  const gates = mkGates(r, p, w, h);
+  const walls = buildLayoutWalls(r, w, h, index, p.walls);
+  const gates = mkGates(r, p, w, h, walls);
   if (!gates) return null;
 
-  const walls = new Array(w * h).fill(false);
-  for (let i = 0; i < p.walls; i++) {
-    const wx = w > 4 ? ri(r, 1, w - 2) : ri(r, 0, w - 1);
-    const wy = h > 4 ? ri(r, 1, h - 2) : ri(r, 0, h - 1);
-    walls[wy * w + wx] = true;
-  }
-  // Keep gate mouth corridors (depth 0..2) free of walls so dense boards keep open mouths
-  for (const g of gates) {
-    const depthMax = w >= 8 ? 3 : 2;
+  // Precompute gate anchors and mouth corridor cells for directed scrambling
+  const gateAnchors = gates.map((g) => gateAnchor(g, w, h));
+  const otherGateMouth = new Int8Array(w * h).fill(-1);
+  for (let gi = 0; gi < gates.length; gi++) {
+    const g = gates[gi];
     for (let i = 0; i < g.len; i++) {
-      for (let d = 0; d < depthMax; d++) {
-        const wx = g.side % 2 === 0 ? g.start + i : g.side === 3 ? d : w - 1 - d;
-        const wy = g.side % 2 === 0 ? (g.side === 0 ? d : h - 1 - d) : g.start + i;
-        if (wx >= 0 && wx < w && wy >= 0 && wy < h) {
-          walls[wy * w + wx] = false;
+      for (let d = 0; d < 2; d++) {
+        const mx = g.side % 2 === 0 ? g.start + i : g.side === 3 ? d : w - 1 - d;
+        const my = g.side % 2 === 0 ? (g.side === 0 ? d : h - 1 - d) : g.start + i;
+        if (mx >= 0 && mx < w && my >= 0 && my < h) {
+          otherGateMouth[my * w + mx] = g.color;
         }
       }
     }
@@ -145,9 +253,8 @@ function tryGenerate(
       bag.push(...a);
     }
     const color = bag[0];
-    // T1: pack larger 3-4 cell shapes first while board has room, smaller 2-3 cell shapes last
     let tier: number;
-    if (p.nBlocks >= 15) {
+    if (p.nBlocks >= 14) {
       if (blocks.length < Math.floor(p.nBlocks * 0.55)) {
         tier = ri(r, 2, p.shapeTier);
       } else {
@@ -209,10 +316,36 @@ function tryGenerate(
   const live: number[] = [];
 
   const gatesByColor: Gate[][] = Array.from({ length: p.nColors }, () => []);
-  for (const g of gates) gatesByColor[g.color]?.push(g);
+  const gateIndicesByColor: number[][] = Array.from({ length: p.nColors }, () => []);
+  for (let gi = 0; gi < gates.length; gi++) {
+    gatesByColor[gates[gi].color]?.push(gates[gi]);
+    gateIndicesByColor[gates[gi].color]?.push(gi);
+  }
 
-  // T3: incremental check after moving only block `moved` — only `moved` itself or
-  // the first blocker in each cardinal ray from `moved`'s vacated cells could gain an exit.
+  const distToOwnGate = (b: number, x: number, y: number): number => {
+    const gIdxs = gateIndicesByColor[blocks[b].color];
+    if (!gIdxs || !gIdxs.length) return 0;
+    let best = 1e9;
+    for (let i = 0; i < gIdxs.length; i++) {
+      const [gx, gy] = gateAnchors[gIdxs[i]];
+      const d = Math.abs(x - gx) + Math.abs(y - gy);
+      if (d < best) best = d;
+    }
+    return best;
+  };
+
+  const blocksOtherGate = (b: number, x: number, y: number): boolean => {
+    const color = blocks[b].color;
+    const cells = blocks[b].cells;
+    for (let i = 0; i < cells.length; i++) {
+      const px = x + cells[i][0];
+      const py = y + cells[i][1];
+      const mc = otherGateMouth[py * w + px];
+      if (mc >= 0 && mc !== color) return true;
+    }
+    return false;
+  };
+
   const candSet = new Int32Array(N);
   let candStamp = 1;
   const hasExitAfterMove = (moved: number, oldX: number, oldY: number): boolean => {
@@ -268,7 +401,38 @@ function tryGenerate(
     return true;
   };
 
-  // T2: directed clearing along target gate lanes (up to 4 cells deep, 2-step push aside)
+  // Directed step: picks the valid move that pushes `b` away from its own gate or blocks another color's gate
+  const tryDirectedStep = (b: number, biasAway: number): boolean => {
+    const oldX = st.x[b];
+    const oldY = st.y[b];
+    const curDist = distToOwnGate(b, oldX, oldY);
+    let bestDir = -1;
+    let bestScore = -1e9;
+
+    for (let dir = 0; dir < 4; dir++) {
+      const dx = DX[dir];
+      const dy = DY[dir];
+      if (!canMove(st, b, dx, dy)) continue;
+      applyMove(st, b, dx, dy);
+      const createsExit = hasExitAfterMove(b, oldX, oldY);
+      applyMove(st, b, -dx, -dy);
+      if (createsExit) continue;
+
+      const nx = oldX + dx;
+      const ny = oldY + dy;
+      const newDist = distToOwnGate(b, nx, ny);
+      let score = (newDist - curDist) * biasAway + r() * 1.4;
+      if (blocksOtherGate(b, nx, ny)) score += 1.8;
+      if (score > bestScore) {
+        bestScore = score;
+        bestDir = dir;
+      }
+    }
+
+    if (bestDir < 0) return false;
+    return tryStep(b, DX[bestDir], DY[bestDir]);
+  };
+
   const clearMouths = (usableGates: Gate[]) => {
     const movedThisPass = new Set<number>();
     for (const g of usableGates) {
@@ -298,7 +462,6 @@ function tryGenerate(
               }
             }
             if (!moved) {
-              // Try nudging one immediate neighbor blocking occB
               for (const [ddx, ddy] of dirs) {
                 for (const [cx, cy] of blocks[occB].cells) {
                   const nx = st.x[occB] + cx + ddx;
@@ -328,15 +491,14 @@ function tryGenerate(
     }
   };
 
-  const shuffle = (steps: number) => {
+  const shuffle = (steps: number, biasAway = 2.6) => {
     if (live.length === 0) return 0;
     let done = 0;
     let guard = 0;
-    const maxGuard = steps * 12;
+    const maxGuard = steps * 10;
     while (done < steps && guard++ < maxGuard) {
       const b = live[Math.floor(r() * live.length)];
-      const dir = ri(r, 0, 3);
-      if (tryStep(b, DX[dir], DY[dir])) done++;
+      if (tryDirectedStep(b, biasAway)) done++;
     }
     return done;
   };
@@ -395,7 +557,7 @@ function tryGenerate(
       findMouthCands();
       if (!cands.length) {
         clearMouths(usableGates);
-        shuffle(Math.max(4, Math.round(p.shuffle * 0.25)));
+        shuffle(Math.max(4, Math.round(p.shuffle * 0.25)), 1.5);
       }
     }
     if (!cands.length) continue;
@@ -411,19 +573,32 @@ function tryGenerate(
     inserted++;
     applyMove(st, b, DX[fd], DY[fd]);
     timeline.push({ t: 'm', m: { b, dx: DX[fd], dy: DY[fd] } });
+    // Immediately push the newly inserted block deeper into the board away from its gate
+    for (let push = 0; push < 3; push++) {
+      if (!tryDirectedStep(b, 3.5)) break;
+    }
     const stepBudget =
       N >= 12 && b < N - 6
-        ? Math.max(5, Math.round(p.shuffle * 0.35))
-        : Math.max(8, Math.round(p.shuffle * 0.75));
-    shuffle(stepBudget);
+        ? Math.max(6, Math.round(p.shuffle * 0.35))
+        : Math.max(10, Math.round(p.shuffle * 0.75));
+    shuffle(stepBudget, 2.6);
     if (anyCapableFull()) return null;
   }
+
+  // Final post-scramble pass: push the last-inserted blocks away from their gates and tangle the board
+  for (let i = Math.max(0, live.length - 5); i < live.length; i++) {
+    for (let push = 0; push < 4; push++) {
+      if (!tryDirectedStep(live[i], 3.8)) break;
+    }
+  }
+  shuffle(Math.max(16, Math.round(p.shuffle * 1.1)), 2.8);
+  if (anyCapableFull()) return null;
 
   // Enforce minimum block count proportional to target nBlocks so levels aren't sparse
   const minInserted =
     attempt < 18
-      ? Math.max(Math.min(4, p.nBlocks), Math.ceil(p.nBlocks * 0.8))
-      : Math.max(Math.min(3, p.nBlocks), Math.ceil(p.nBlocks * 0.65));
+      ? Math.max(Math.min(4, p.nBlocks), Math.ceil(p.nBlocks * 0.75))
+      : Math.max(Math.min(3, p.nBlocks), Math.ceil(p.nBlocks * 0.6));
   if (inserted < minInserted) return null;
 
   const compactIdx = new Int16Array(N).fill(-1);
@@ -441,7 +616,7 @@ function tryGenerate(
   let cellsFilled = 0;
   for (const b of finalBlocks) cellsFilled += b.cells.length;
   const fillRatio = +(cellsFilled / freeCells).toFixed(2);
-  const minFill = p.nBlocks >= 15 ? 0.52 : p.nBlocks >= 8 ? 0.42 : 0.3;
+  const minFill = p.nBlocks >= 15 ? 0.52 : p.nBlocks >= 8 ? 0.44 : 0.32;
   if (fillRatio < minFill && attempt < 18) return null;
 
   const witness: Move[] = [];
@@ -498,17 +673,21 @@ function tryGenerate(
   lv.meta.immediateExits = v.immediateExits;
   if (p.minDist >= 1 && v.immediateExits > 0) return null;
 
+  // Reject trivial levels where blocks can be dragged straight out without moving blockers
+  const freeExits = countFreeExits(lv);
+  if (index >= 8 && attempt < 22 && freeExits > 0) return null;
+  if (index >= 4 && index < 8 && attempt < 18 && freeExits > 1) return null;
+
   // T4: quality gate using compacted witness before bounded solver
   const compacted = compactWitnessMacroCount(lv.witness);
   const extraReq =
-    p.minExtra > 0 ? Math.max(2, Math.round(inserted * p.minExtra * 0.45)) : 0;
+    p.minExtra > 0 ? Math.max(3, Math.round(inserted * p.minExtra * 0.55)) : 0;
   const minMacroTarget = inserted + extraReq;
   if (p.minExtra > 0 && compacted < minMacroTarget) {
     return null;
   }
 
-  // Keep solver budget tight so gate stays < 30% of generation time on dense boards
-  const solverBudget = inserted >= 15 ? 36 : 90;
+  const solverBudget = inserted >= 15 ? 48 : 110;
   const sr = solve(lv, solverBudget);
   if (p.minExtra > 0 && sr.solved && sr.macroMoves < minMacroTarget) {
     return null;
@@ -518,7 +697,7 @@ function tryGenerate(
     lv.meta.par = Math.max(inserted, sr.macroMoves);
     lv.meta.parIsEstimate = false;
   } else {
-    lv.meta.par = Math.max(inserted, Math.min(compacted, Math.ceil(inserted * 2.2)));
+    lv.meta.par = Math.max(inserted, Math.min(compacted, Math.ceil(inserted * 2.4)));
     lv.meta.parIsEstimate = true;
   }
 
@@ -531,16 +710,16 @@ export function generate(
   p: Params = paramsForLevel(index)
 ): Level {
   const rungs: { from: number; to: number; p: Params }[] = [
-    { from: 0, to: 10, p },
-    { from: 10, to: 18, p: { ...p, minExtra: p.minExtra * 0.5 } },
+    { from: 0, to: 14, p },
+    { from: 14, to: 22, p: { ...p, minExtra: p.minExtra * 0.5 } },
     {
-      from: 18,
-      to: 26,
+      from: 22,
+      to: 30,
       p: { ...p, minExtra: 0, nBlocks: Math.max(4, Math.round(p.nBlocks * 0.85)) },
     },
     {
-      from: 26,
-      to: 34,
+      from: 30,
+      to: 38,
       p: { ...p, minExtra: 0, nBlocks: Math.max(4, Math.round(p.nBlocks * 0.7)) },
     },
   ];
