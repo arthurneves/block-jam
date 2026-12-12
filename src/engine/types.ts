@@ -34,8 +34,10 @@ export interface LevelMeta {
   parIsEstimate?: boolean;
   /** Generator that produced the level ('dense-v4' | undefined for legacy). */
   engine?: string;
-  /** Minimum unit moves before ANY block can exit (99 = very deep / search cap reached). */
+  /** Verified LOWER BOUND on unit moves before any block can exit (capped BFS, 99 = very deep). Informational. */
   firstExit?: number;
+  /** Pieces that could leave without any other piece moving at the start. */
+  freeExits?: number;
   /** Blocks removed by the repair loop of the dense generator. */
   blocksRemoved?: number;
 }
@@ -103,10 +105,14 @@ export interface Params {
   fillTarget?: number;
   minBlocks?: number;
   maxBlocks?: number;
-  /** Minimum unit moves before the first block can exit. */
+  /** @deprecated unused since v4.1 (first-exit depth is only informational). */
   minFirstExit?: number;
-  /** Max blocks that may leave without moving any other block. */
+  /** Max pieces that may leave at the start without any other piece moving (default 1). */
   maxFreeExits?: number;
+  /** Deterministic cap of search expansions per generate() call; when exhausted the legacy generator is used. */
+  nodeBudget?: number;
+  /** When the stuck pieces are at most this share of the board they are dropped at once (default 0.3). */
+  pruneAllRatio?: number;
   /** Repair loop may drop at most (1 - minKeepRatio) of the packed blocks. */
   minKeepRatio?: number;
   maxRepairs?: number;

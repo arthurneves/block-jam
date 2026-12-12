@@ -6,11 +6,11 @@ export function paramsForLevel(n: number): Params {
   const beat = n % 10 === 0 ? 1 : n % 5 === 0 ? 0.6 : 0;
   const base = Math.round(5 + 3.5 * t + beat);
 
-  // Vary board aspect ratios so layouts aren't always squares
+  // Vary board aspect ratios so layouts aren't always squares (also on Hard/Boss levels)
   let w = base;
   let h = base;
   if (n >= 4) {
-    const aspect = n % 5;
+    const aspect = (n + Math.floor(n / 5)) % 5;
     if (aspect === 1) {
       w = Math.max(5, base - 1);
       h = Math.min(11, base + 2);
@@ -43,13 +43,15 @@ export function paramsForLevel(n: number): Params {
     minDist: n < 3 ? 0 : 1,
     // Dense-pack generator (v4) knobs; undefined fillTarget => legacy generator
     fillTarget: n < 3 ? undefined : Math.min(0.68, 0.42 + 0.008 * (n - 3) + (n % 10 === 0 ? 0.03 : n % 5 === 0 ? 0.015 : 0)),
-    minBlocks: Math.round(5 + 13 * t + beat * 2),
+    minBlocks: n < 4 ? 4 : Math.round(6 + 12 * t + beat * 2),
     maxBlocks: 40,
-    minFirstExit: n < 4 ? 0 : n < 10 ? 3 : Math.min(8, 4 + Math.floor(n / 14)),
-    maxFreeExits: n < 6 ? 1 : 0,
+    // At most one piece may leave at the start without other pieces moving first
+    maxFreeExits: 1,
     minKeepRatio: 0.75,
     maxRepairs: 6,
     witnessCap: 1200,
-    firstCap: 600,
+    firstCap: 800,
+    nodeBudget: n < 60 ? 24000 : 36000,
+    pruneAllRatio: 0.3,
   };
 }
