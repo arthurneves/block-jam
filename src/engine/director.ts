@@ -47,6 +47,9 @@ export function paramsForLevel(n: number): Params {
     maxBlocks: 40,
     // At most one piece may leave at the start without other pieces moving first
     maxFreeExits: 1,
+    // Tight boards (few legal moves per piece) and a second exit that does not follow the first right away
+    maxLegalPerBlock: n < 8 ? undefined : n < 20 ? 0.9 : beat >= 1 ? 0.6 : 0.7,
+    minSecondExit: n < 12 ? 0 : 4,
     minKeepRatio: 0.75,
     maxRepairs: 6,
     witnessCap: 1200,

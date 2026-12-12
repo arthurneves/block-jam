@@ -4,7 +4,7 @@ import { generate as generateLegacy } from './generator';
 import type { Level, Params } from './types';
 import { verify } from './verify';
 
-export const GEN_VERSION = 5;
+export const GEN_VERSION = 6;
 
 const cache = new Map<string, string>();
 
@@ -18,7 +18,15 @@ export function stripOrphanGates(lv: Level): Level {
 /** Progressively cheaper/easier settings, each with a fresh node budget, before giving up on the dense generator. */
 function relaxedParams(p: Params, round: number): Params {
   if (round === 1) {
-    return { ...p, fillTarget: (p.fillTarget ?? 0.5) - 0.1, minKeepRatio: 0.65, witnessCap: 900, nodeBudget: 20000 };
+    return {
+      ...p,
+      fillTarget: (p.fillTarget ?? 0.5) - 0.1,
+      minKeepRatio: 0.65,
+      witnessCap: 900,
+      nodeBudget: 20000,
+      maxLegalPerBlock: p.maxLegalPerBlock === undefined ? undefined : p.maxLegalPerBlock + 0.3,
+      minSecondExit: p.minSecondExit ? 2 : 0,
+    };
   }
   return {
     ...p,
@@ -29,6 +37,8 @@ function relaxedParams(p: Params, round: number): Params {
     witnessCap: 700,
     maxRepairs: 8,
     nodeBudget: 16000,
+    maxLegalPerBlock: undefined,
+    minSecondExit: 0,
   };
 }
 
