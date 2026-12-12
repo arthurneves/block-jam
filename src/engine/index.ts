@@ -5,4 +5,5 @@ export * from './rules';
 export * from './verify';
 export * from './solver';
 export * from './director';
-export * from './generator';
+export { FALLBACK_LEVEL } from './generator';
+export { GEN_VERSION, generate } from './generate';
