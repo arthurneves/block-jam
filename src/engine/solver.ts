@@ -121,6 +121,14 @@ function closure(s: State): number {
   return macros;
 }
 
+/** Counts how many blocks can exit right from the start without moving any blocking piece. */
+export function countFreeExits(lv: Level): number {
+  const root = initState(lv);
+  settle(root);
+  closure(root);
+  return root.exits;
+}
+
 const hashState = (s: State): number => {
   let h = 17;
   for (let i = 0; i < s.alive.length; i++) {
