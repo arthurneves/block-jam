@@ -4,8 +4,16 @@ import type { GenRequest, GenResponse } from '../worker/gen.worker';
 
 const memoryCache = new Map<string, Level>();
 
+/** Heavy boards can take several seconds in the worker; only after this long do we use the fast legacy generator. */
+const WORKER_TIMEOUT_MS = 25000;
+
 function cacheKey(index: number, seed: number, suffix = 'std'): string {
   return `${seed}:${index}:v${GEN_VERSION}:${suffix}`;
+}
+
+/** Fast legacy path (no dense search) so the main thread never runs the expensive generator. */
+function quickLevel(index: number, seed: number, params: Params): Level {
+  return generate(index, seed, { ...params, fillTarget: undefined });
 }
 
 export interface LevelLoadMeta {
@@ -52,6 +60,7 @@ class LevelService {
       ? `c:${customParams.w}x${customParams.h}:${customParams.nColors}`
       : 'std';
     const key = cacheKey(index, seed, suffix);
+    const params = customParams ?? paramsForLevel(index);
 
     const mem = memoryCache.get(key);
     if (mem && verify(mem).ok) {
@@ -66,17 +75,20 @@ class LevelService {
 
     const w = this.ensureWorker();
     let lv: Level;
+    let usedQuickFallback = false;
     if (!w) {
-      lv = generate(index, seed, customParams ?? paramsForLevel(index));
+      // No Worker support: generate on this thread (v4 is budgeted, so it stays bounded)
+      lv = generate(index, seed, params);
     } else {
       const id = this.reqId++;
       lv = await new Promise<Level>((resolve) => {
         const timer = window.setTimeout(() => {
           if (this.pending.has(id)) {
             this.pending.delete(id);
-            resolve(generate(index, seed, customParams ?? paramsForLevel(index)));
+            usedQuickFallback = true;
+            resolve(quickLevel(index, seed, params));
           }
-        }, 3000);
+        }, WORKER_TIMEOUT_MS);
 
         this.pending.set(id, (generated) => {
           window.clearTimeout(timer);
@@ -89,13 +101,17 @@ class LevelService {
     }
 
     const v = verify(lv);
-    const finalLv = v.ok ? lv : generate(index, seed, customParams ?? paramsForLevel(index));
-    memoryCache.set(key, finalLv);
-    if (memoryCache.size > 200) {
-      const firstKey = memoryCache.keys().next().value;
-      if (firstKey) memoryCache.delete(firstKey);
+    const finalLv = v.ok ? lv : quickLevel(index, seed, params);
+
+    // A quick-fallback level is NOT cached, so the next visit can still get the full v4 level from the worker.
+    if (!usedQuickFallback && v.ok) {
+      memoryCache.set(key, finalLv);
+      if (memoryCache.size > 200) {
+        const firstKey = memoryCache.keys().next().value;
+        if (firstKey) memoryCache.delete(firstKey);
+      }
+      void putCachedLevelIdb(key, finalLv);
     }
-    void putCachedLevelIdb(key, finalLv);
 
     return {
       level: finalLv,

@@ -23,14 +23,17 @@ interface Node {
 }
 interface SearchResult {
   solved: boolean;
-  firstExit: number;
   witness?: Move[];
   noProgress?: boolean;
+  budgetOut?: boolean;
   exhausted?: boolean;
   bestMoves?: Move[];
   residual?: number[];
 }
-type DenseResult = { lv: Level; firstExit: number; removed: number } | { fail: string };
+interface Budget {
+  left: number;
+}
+type DenseResult = { lv: Level; removed: number } | { fail: string };
 
 const extents = (cells: Cells): [number, number] => {
   let mx = 0;
@@ -292,12 +295,28 @@ function loadState(s: State, node: Node): void {
   s.exits = node.alive.length - na;
 }
 
+/** Visits every legal unit move of `node`; the callback sees the board AFTER the move (and its auto-exits). */
+function expandNode(scratch: State, node: Node, n: number, cb: (b: number, d: number, exited: boolean) => boolean): void {
+  loadState(scratch, node);
+  for (let b = 0; b < n; b++) {
+    if (!node.alive[b]) continue;
+    for (let d = 0; d < 4; d++) {
+      if (!canMove(scratch, b, DX[d], DY[d])) continue;
+      applyMove(scratch, b, DX[d], DY[d]);
+      const exited = settle(scratch).length > 0;
+      const stop = cb(b, d, exited);
+      if (exited) loadState(scratch, node);
+      else applyMove(scratch, b, -DX[d], -DY[d]);
+      if (stop) return;
+    }
+  }
+}
+
 /**
- * Forward search over unit moves (auto-exit applied after each move).
- * - 'first' (BFS): minimum unit moves until ANY block exits = how much setup the player needs.
- * - 'best' (greedy best-first): finds a full solution (the witness) or the deepest partial progress.
+ * Greedy best-first search over unit moves (auto-exit after each move). Either finds a full solution (the witness)
+ * or returns the deepest partial progress, which the repair loop uses to drop the blocks that stay stuck.
  */
-function searchLevel(lv: Level, witnessCap: number, firstCap: number): SearchResult {
+function searchLevel(lv: Level, witnessCap: number, budget: Budget): SearchResult {
   const n = lv.blocks.length;
   const ext = lv.blocks.map((b) => extents(b.cells as Cells));
   const gateOf: Gate[] = [];
@@ -325,65 +344,47 @@ function searchLevel(lv: Level, witnessCap: number, firstCap: number): SearchRes
   settle(root0);
   const rootNode: Node = { x: Int16Array.from(root0.x), y: Int16Array.from(root0.y), alive: Uint8Array.from(root0.alive), parent: -1, mv: null, depth: 0 };
   const scratch = initState(lv);
-
-  const run = (mode: 'first' | 'best', cap: number) => {
-    const nodes: Node[] = [rootNode];
-    const seen = new Set<string>([keyOf(rootNode.x, rootNode.y, rootNode.alive)]);
-    const heap = new Heap();
-    const fifo: number[] = [0];
-    let head = 0;
-    if (mode === 'best') heap.push(hf(rootNode.x, rootNode.y, rootNode.alive), 0);
-    let expanded = 0;
-    let bestId = 0;
-    let bestNA = root0.nAlive;
-    if (root0.nAlive === 0) return { found: true, id: 0, nodes, exhausted: false, bestId, bestNA };
-    while (mode === 'best' ? heap.size > 0 : head < fifo.length) {
-      if (expanded >= cap) return { found: false, id: -1, nodes, exhausted: false, bestId, bestNA };
-      const id = mode === 'best' ? heap.pop()[1] : fifo[head++];
-      const node = nodes[id];
-      expanded++;
-      loadState(scratch, node);
-      for (let b = 0; b < n; b++) {
-        if (!node.alive[b]) continue;
-        for (let d = 0; d < 4; d++) {
-          if (!canMove(scratch, b, DX[d], DY[d])) continue;
-          applyMove(scratch, b, DX[d], DY[d]);
-          settle(scratch);
-          const k = keyOf(scratch.x, scratch.y, scratch.alive);
-          if (seen.has(k)) {
-            loadState(scratch, node);
-            continue;
-          }
-          seen.add(k);
-          const child: Node = {
-            x: Int16Array.from(scratch.x),
-            y: Int16Array.from(scratch.y),
-            alive: Uint8Array.from(scratch.alive),
-            parent: id,
-            mv: { b, dx: DX[d], dy: DY[d] },
-            depth: node.depth + 1,
-          };
-          nodes.push(child);
-          const cid = nodes.length - 1;
-          if (mode === 'first') {
-            if (scratch.exits > 0) return { found: true, id: cid, nodes, exhausted: false, bestId, bestNA };
-            fifo.push(cid);
-          } else {
-            if (scratch.nAlive < bestNA) {
-              bestNA = scratch.nAlive;
-              bestId = cid;
-            }
-            if (scratch.nAlive === 0) return { found: true, id: cid, nodes, exhausted: false, bestId, bestNA };
-            heap.push(hf(scratch.x, scratch.y, scratch.alive) + child.depth * 0.12, cid);
-          }
-          loadState(scratch, node);
-        }
+  const cap = Math.min(witnessCap, budget.left);
+  const nodes: Node[] = [rootNode];
+  const seen = new Set<string>([keyOf(rootNode.x, rootNode.y, rootNode.alive)]);
+  const heap = new Heap();
+  heap.push(hf(rootNode.x, rootNode.y, rootNode.alive), 0);
+  let expanded = 0;
+  let bestId = 0;
+  let bestNA = root0.nAlive;
+  let foundId = -1;
+  while (heap.size > 0 && foundId < 0 && expanded < cap) {
+    const id = heap.pop()[1];
+    const node = nodes[id];
+    expanded++;
+    expandNode(scratch, node, n, (b, d) => {
+      const k = keyOf(scratch.x, scratch.y, scratch.alive);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      const child: Node = {
+        x: Int16Array.from(scratch.x),
+        y: Int16Array.from(scratch.y),
+        alive: Uint8Array.from(scratch.alive),
+        parent: id,
+        mv: { b, dx: DX[d], dy: DY[d] },
+        depth: node.depth + 1,
+      };
+      nodes.push(child);
+      const cid = nodes.length - 1;
+      if (scratch.nAlive < bestNA) {
+        bestNA = scratch.nAlive;
+        bestId = cid;
       }
-    }
-    return { found: false, id: -1, nodes, exhausted: true, bestId, bestNA };
-  };
-
-  const pathOf = (nodes: Node[], id: number): Move[] => {
+      if (scratch.nAlive === 0) {
+        foundId = cid;
+        return true;
+      }
+      heap.push(hf(scratch.x, scratch.y, scratch.alive) + child.depth * 0.12, cid);
+      return false;
+    });
+  }
+  budget.left -= expanded;
+  const pathOf = (id: number): Move[] => {
     const mv: Move[] = [];
     let q = id;
     while (q > 0) {
@@ -392,16 +393,43 @@ function searchLevel(lv: Level, witnessCap: number, firstCap: number): SearchRes
     }
     return mv.reverse();
   };
-
-  const first = run('first', firstCap);
-  const firstExit = first.found ? first.nodes[first.id].depth : first.exhausted ? -1 : Infinity;
-  if (first.exhausted && !first.found) return { solved: false, firstExit, noProgress: true };
-  const wit = run('best', witnessCap);
-  if (wit.found) return { solved: true, firstExit, witness: pathOf(wit.nodes, wit.id) };
-  const bn = wit.nodes[wit.bestId];
+  if (foundId >= 0) return { solved: true, witness: pathOf(foundId) };
+  const exhausted = heap.size === 0;
+  if (exhausted && bestNA === root0.nAlive) return { solved: false, noProgress: true };
+  if (expanded >= cap && budget.left <= 0) return { solved: false, budgetOut: true };
+  const bn = nodes[bestId];
   const residual: number[] = [];
   for (let b = 0; b < n; b++) if (bn.alive[b]) residual.push(b);
-  return { solved: false, firstExit, exhausted: wit.exhausted, bestMoves: pathOf(wit.nodes, wit.bestId), residual };
+  return { solved: false, exhausted, bestMoves: pathOf(bestId), residual };
+}
+
+/** Verified lower bound on the unit moves before ANY block can exit (capped BFS). Informational only. */
+function firstExitLB(lv: Level, cap: number): number {
+  const n = lv.blocks.length;
+  const root0 = initState(lv);
+  settle(root0);
+  if (root0.exits > 0) return 0;
+  const scratch = initState(lv);
+  const nodes: Node[] = [{ x: Int16Array.from(root0.x), y: Int16Array.from(root0.y), alive: Uint8Array.from(root0.alive), parent: -1, mv: null, depth: 0 }];
+  const seen = new Set<string>([keyOf(nodes[0].x, nodes[0].y, nodes[0].alive)]);
+  let head = 0;
+  let found = -1;
+  while (head < nodes.length && found < 0) {
+    if (head >= cap) return nodes[head].depth + 1;
+    const node = nodes[head++];
+    expandNode(scratch, node, n, (_b, _d, exited) => {
+      if (exited) {
+        found = node.depth + 1;
+        return true;
+      }
+      const k = keyOf(scratch.x, scratch.y, scratch.alive);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      nodes.push({ x: Int16Array.from(scratch.x), y: Int16Array.from(scratch.y), alive: Uint8Array.from(scratch.alive), parent: -1, mv: null, depth: node.depth + 1 });
+      return false;
+    });
+  }
+  return found >= 0 ? found : Infinity;
 }
 
 /** Auto-exit is not monotone: when blocks are removed, others may leave earlier, so stale moves are dropped. */
@@ -452,11 +480,10 @@ function laneBlockers(lv: Level): number[] {
   return out;
 }
 
-function tryDense(index: number, seed: number, p: Params, r: Rng, attempt: number): DenseResult {
+function tryDense(index: number, seed: number, p: Params, r: Rng, attempt: number, budget: Budget): DenseResult {
   const { w, h } = p;
-  const fillTarget = p.fillTarget ?? 0.5;
   const { walls } = buildLayoutWalls(r, w, h, index, p.walls);
-  const pl = placeBlocks(r, p, w, h, walls, fillTarget);
+  const pl = placeBlocks(r, p, w, h, walls, p.fillTarget ?? 0.5);
   if (pl.blocks.length < 4) return { fail: 'few' };
   const nc = assignColors(r, pl.blocks, p.nColors);
   const gates = placeGates(r, w, h, walls, pl.blocks, pl.occ, nc);
@@ -478,8 +505,7 @@ function tryDense(index: number, seed: number, p: Params, r: Rng, attempt: numbe
   };
   const maxRepairs = p.maxRepairs ?? 6;
   const minKeep = Math.max(4, Math.ceil(pl.blocks.length * (p.minKeepRatio ?? 0.75)));
-  const witnessCap = p.witnessCap ?? 1200;
-  const firstCap = p.firstCap ?? 600;
+  const pruneAllRatio = p.pruneAllRatio ?? 0.3;
   let removed = 0;
   let sr: SearchResult | null = null;
   for (let it = 0; it <= maxRepairs; it++) {
@@ -490,18 +516,23 @@ function tryDense(index: number, seed: number, p: Params, r: Rng, attempt: numbe
       if (lv.blocks.length < minKeep) return { fail: 'prune' };
       continue;
     }
-    sr = searchLevel(lv, witnessCap, firstCap);
+    if (budget.left <= 0) return { fail: 'budget' };
+    sr = searchLevel(lv, p.witnessCap ?? 1200, budget);
     if (sr.solved) break;
+    if (sr.budgetOut) return { fail: 'budget' };
     if (sr.noProgress) {
       const lb = laneBlockers(lv);
       const victim = lb.length ? pick(r, lb) : ri(r, 0, lv.blocks.length - 1);
       lv = rebuildWithout(lv, new Set([victim]), null);
       removed++;
     } else if (sr.residual && sr.residual.length) {
-      if (sr.exhausted || it >= maxRepairs - 1) {
+      const canPruneAll =
+        (sr.exhausted || it >= maxRepairs - 1 || sr.residual.length <= Math.ceil(lv.blocks.length * pruneAllRatio)) &&
+        lv.blocks.length - sr.residual.length >= minKeep;
+      if (canPruneAll) {
         lv = rebuildWithout(lv, new Set(sr.residual), sr.bestMoves ?? []);
         removed += sr.residual.length;
-        sr = { solved: true, witness: lv.witness, firstExit: sr.firstExit };
+        sr = { solved: true, witness: lv.witness };
         break;
       }
       lv = rebuildWithout(lv, new Set([pick(r, sr.residual)]), null);
@@ -512,18 +543,17 @@ function tryDense(index: number, seed: number, p: Params, r: Rng, attempt: numbe
   if (!sr || !sr.solved || !sr.witness) return { fail: 'repairs' };
   lv.witness = sr.witness;
   if (lv.blocks.length < minKeep || !verify(lv).ok) return { fail: 'verify' };
-  // pruned levels need their difficulty re-measured on the final block set
-  const finalSr = searchLevel(lv, 1, firstCap);
-  const firstExit = finalSr.firstExit;
-  if (countFreeExits(lv) > (p.maxFreeExits ?? 0)) return { fail: 'free' };
-  if (firstExit !== Infinity && firstExit < (p.minFirstExit ?? 0)) return { fail: 'easy' };
+  // Pieces that can leave without any other piece moving ("free exits"): at most maxFreeExits (default 1)
+  const freeExits = countFreeExits(lv);
+  if (freeExits > (p.maxFreeExits ?? 1)) return { fail: 'free' };
   let cells = 0;
   for (const b of lv.blocks) cells += b.cells.length;
   lv.meta.fill = +(cells / Math.max(1, pl.freeCells)).toFixed(2);
   lv.meta.scrambleSteps = lv.witness.length;
-  lv.meta.firstExit = Math.min(firstExit, 99);
+  lv.meta.firstExit = Math.min(firstExitLB(lv, p.firstCap ?? 800), 99);
+  lv.meta.freeExits = freeExits;
   lv.meta.blocksRemoved = removed;
-  return { lv, firstExit, removed };
+  return { lv, removed };
 }
 
 function applyIce(lv: Level, p: Params, r: Rng): Level {
@@ -555,22 +585,23 @@ function applyIce(lv: Level, p: Params, r: Rng): Level {
   return verify(lv2).ok ? lv2 : lv;
 }
 
-/** Dense-pack + forward-solve + repair generator. Returns null when no attempt qualified (caller falls back). */
+/**
+ * Dense-pack + forward-solve + repair generator. Search work is capped by a deterministic node budget
+ * (p.nodeBudget) so slow boards fall back to the legacy generator instead of freezing the app.
+ */
 export function generateDense(index: number, seed: number, pIn: Params): Level | null {
-  const rungs: [number, number, number, number][] = [
-    [0, 10, 0, 0],
-    [10, 18, 0.06, 2],
-    [18, 26, 0.12, 3],
+  const budget: Budget = { left: pIn.nodeBudget ?? 24000 };
+  const rungs: [number, number, number][] = [
+    [0, 10, 0],
+    [10, 18, 0.06],
+    [18, 26, 0.12],
   ];
-  for (const [from, to, dFill, dFirst] of rungs) {
-    const p: Params = {
-      ...pIn,
-      fillTarget: (pIn.fillTarget ?? 0.5) - dFill,
-      minFirstExit: Math.max(2, (pIn.minFirstExit ?? 0) - dFirst),
-    };
+  for (const [from, to, dFill] of rungs) {
+    const p: Params = { ...pIn, fillTarget: (pIn.fillTarget ?? 0.5) - dFill };
     for (let a = from; a < to; a++) {
+      if (budget.left <= 0) return null;
       const r = mulberry32((seed ^ Math.imul(index + 1, 2654435761) ^ Math.imul(a + 1, 40503)) >>> 0);
-      const res = tryDense(index, seed, p, r, a);
+      const res = tryDense(index, seed, p, r, a, budget);
       if ('lv' in res) {
         const lv = applyIce(res.lv, p, r);
         lv.meta.attempts = a + 1;
