@@ -1,0 +1,61 @@
+{
+  "coins": {
+    "winBase": 20,
+    "perStar": 5,
+    "noPowersBonus": 10,
+    "bossBonus": 50,
+    "dailyStreak": [10, 15, 20, 25, 30, 40, 80]
+  },
+  "powers": {
+    "undo": { "unlockLevel": 1, "price": 0, "initialStock": 999 },
+    "hint": { "unlockLevel": 5, "price": 30, "cooldownSec": 20, "initialStock": 3 },
+    "hammer": { "unlockLevel": 8, "price": 60, "initialStock": 2 },
+    "vacuum": { "unlockLevel": 15, "price": 90, "initialStock": 1 },
+    "rocket": { "unlockLevel": 25, "price": 70, "initialStock": 1 },
+    "masterKey": { "unlockLevel": 35, "price": 120, "initialStock": 1 }
+  },
+  "chests": {
+    "wood": {
+      "coinsMin": 15,
+      "coinsMax": 40,
+      "powerChance": 0.12,
+      "collectionChance": 0.08,
+      "cosmeticChance": 0.02
+    },
+    "silver": {
+      "coinsMin": 40,
+      "coinsMax": 90,
+      "powerChance": 1.0,
+      "collectionChance": 0.25,
+      "cosmeticChance": 0.05
+    },
+    "gold": {
+      "coinsMin": 100,
+      "coinsMax": 220,
+      "powerChance": 1.0,
+      "powerCount": 2,
+      "collectionChance": 1.0,
+      "cosmeticChance": 0.08
+    },
+    "daily": {
+      "coinsMin": 60,
+      "coinsMax": 130,
+      "powerChance": 1.0,
+      "collectionChance": 0.45,
+      "cosmeticChance": 0.12
+    }
+  },
+  "rarity": {
+    "rareBase": 0.22,
+    "rarePity": 8,
+    "epicBase": 0.06,
+    "epicPity": 25,
+    "legendaryBase": 0.012,
+    "legendaryPity": 80
+  },
+  "cosmeticPrices": {
+    "blockStyle": 180,
+    "confettiStyle": 160,
+    "soundPack": 140
+  }
+}
