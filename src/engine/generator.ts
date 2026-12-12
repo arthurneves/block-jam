@@ -162,11 +162,12 @@ function tryGenerate(
       if (r() < 0.4) bag.shift();
       continue;
     }
+    // Top/Bottom gates (side 0 or 2) require vertical ('V') movement; Left/Right gates (side 1 or 3) require horizontal ('H') movement
     const arrow: '' | 'H' | 'V' =
       r() < p.arrowP && cells.length > 1
         ? pick(r, usable).side % 2 === 0
-          ? 'H'
-          : 'V'
+          ? 'V'
+          : 'H'
         : '';
     blocks.push({ color, cells, arrow, ice: 0 });
     bag.shift();
@@ -346,7 +347,11 @@ function tryGenerate(
 
   for (let b = 0; b < N; b++) {
     const d = blocks[b];
-    const usableGates = (gatesByColor[d.color] ?? []).filter((g) => shapeFitsGate(d.cells, g));
+    const usableGates = (gatesByColor[d.color] ?? []).filter(
+      (g) =>
+        shapeFitsGate(d.cells, g) &&
+        (d.arrow === '' || (d.arrow === 'V' ? g.side % 2 === 0 : g.side % 2 === 1))
+    );
     const cands: [number, number, number][] = [];
 
     const findMouthCands = () => {
@@ -414,9 +419,12 @@ function tryGenerate(
     if (anyCapableFull()) return null;
   }
 
-  // Compact arrays in case any mid-bag large block was skipped while later smaller blocks fit
-  if (inserted < Math.min(3, p.nBlocks)) return null;
-  if (p.nBlocks >= 15 && inserted < 15 && attempt < 6) return null;
+  // Enforce minimum block count proportional to target nBlocks so levels aren't sparse
+  const minInserted =
+    attempt < 18
+      ? Math.max(Math.min(4, p.nBlocks), Math.ceil(p.nBlocks * 0.8))
+      : Math.max(Math.min(3, p.nBlocks), Math.ceil(p.nBlocks * 0.65));
+  if (inserted < minInserted) return null;
 
   const compactIdx = new Int16Array(N).fill(-1);
   const finalBlocks: BlockDef[] = [];
@@ -433,7 +441,8 @@ function tryGenerate(
   let cellsFilled = 0;
   for (const b of finalBlocks) cellsFilled += b.cells.length;
   const fillRatio = +(cellsFilled / freeCells).toFixed(2);
-  if (p.nBlocks >= 15 && fillRatio < 0.5 && attempt < 6) return null;
+  const minFill = p.nBlocks >= 15 ? 0.52 : p.nBlocks >= 8 ? 0.42 : 0.3;
+  if (fillRatio < minFill && attempt < 18) return null;
 
   const witness: Move[] = [];
   for (let i = timeline.length - 1; i >= 0; i--) {
@@ -489,10 +498,11 @@ function tryGenerate(
   lv.meta.immediateExits = v.immediateExits;
   if (p.minDist >= 1 && v.immediateExits > 0) return null;
 
-  // T4: cheap quality gate using compacted witness before bounded solver
+  // T4: quality gate using compacted witness before bounded solver
   const compacted = compactWitnessMacroCount(lv.witness);
-  const extraReq = Math.min(3, Math.max(1, Math.round(inserted * p.minExtra * 0.25)));
-  const minMacroTarget = p.minExtra > 0 ? inserted + extraReq : inserted;
+  const extraReq =
+    p.minExtra > 0 ? Math.max(2, Math.round(inserted * p.minExtra * 0.45)) : 0;
+  const minMacroTarget = inserted + extraReq;
   if (p.minExtra > 0 && compacted < minMacroTarget) {
     return null;
   }
@@ -521,24 +531,17 @@ export function generate(
   p: Params = paramsForLevel(index)
 ): Level {
   const rungs: { from: number; to: number; p: Params }[] = [
-    { from: 0, to: 6, p },
-    { from: 6, to: 14, p: { ...p, minExtra: 0 } },
+    { from: 0, to: 10, p },
+    { from: 10, to: 18, p: { ...p, minExtra: p.minExtra * 0.5 } },
     {
-      from: 14,
-      to: 24,
-      p: { ...p, minExtra: 0, nBlocks: Math.max(3, Math.round(p.nBlocks * 0.7)) },
+      from: 18,
+      to: 26,
+      p: { ...p, minExtra: 0, nBlocks: Math.max(4, Math.round(p.nBlocks * 0.85)) },
     },
     {
-      from: 24,
+      from: 26,
       to: 34,
-      p: {
-        ...paramsForLevel(1),
-        w: p.w,
-        h: p.h,
-        nColors: Math.min(p.nColors, 3),
-        nBlocks: 4,
-        minExtra: 0,
-      },
+      p: { ...p, minExtra: 0, nBlocks: Math.max(4, Math.round(p.nBlocks * 0.7)) },
     },
   ];
   for (const rung of rungs) {
