@@ -535,8 +535,19 @@ function tryDense(index: number, seed: number, p: Params, r: Rng, attempt: numbe
         sr = { solved: true, witness: lv.witness };
         break;
       }
-      lv = rebuildWithout(lv, new Set([pick(r, sr.residual)]), null);
-      removed++;
+      // Drop about a third of the stuck pieces per round (instead of one) so hopeless boards fail fast
+      const room = lv.blocks.length - minKeep;
+      if (room <= 0) return { fail: 'prune' };
+      const k = Math.min(room, Math.max(1, Math.ceil(sr.residual.length / 3)));
+      const pool = [...sr.residual];
+      const rm = new Set<number>();
+      for (let q = 0; q < k && pool.length; q++) {
+        const j = ri(r, 0, pool.length - 1);
+        rm.add(pool[j]);
+        pool.splice(j, 1);
+      }
+      lv = rebuildWithout(lv, rm, null);
+      removed += rm.size;
     } else return { fail: 'search' };
     if (lv.blocks.length < minKeep) return { fail: 'prune' };
   }
