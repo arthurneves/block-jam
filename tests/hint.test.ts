@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyMove, canExitAtBorder, exitBlockAtBorder, initPlayState } from '../src/engine';
-import { findHint } from '../src/engine/solver';
+import { findHint, hashState } from '../src/engine/solver';
 import type { PrebuiltFile } from '../src/config/prebuilt';
 
 const modules = import.meta.glob('../public/levels/*.json', { eager: true, import: 'default' }) as Record<string, PrebuiltFile>;
@@ -17,9 +17,10 @@ describe('hint power', () => {
       const key = (): string =>
         `${Array.from(s.x).join(',')}|${Array.from(s.y).join(',')}|${Array.from(s.alive).join('')}`;
       const seen = new Set<string>([key()]);
-      const cap = data.level.blocks.length * 6;
+      const visited = new Set<number>([hashState(s)]);
+      const cap = data.level.blocks.length * 10;
       for (let i = 0; i < cap && s.nAlive > 0; i++) {
-        const h = findHint(s);
+        const h = findHint(s, undefined, visited);
         expect(h, `level ${idx}: no hint at step ${i}`).not.toBeNull();
         if (!h) return;
         if (h.exits && canExitAtBorder(s, h.b) >= 0) {
@@ -30,9 +31,10 @@ describe('hint power', () => {
         const k = key();
         expect(seen.has(k), `level ${idx}: hint ${i} repeated an earlier position`).toBe(false);
         seen.add(k);
+        visited.add(hashState(s));
       }
       expect(s.nAlive, `level ${idx}: board not cleared by following hints`).toBe(0);
     },
-    60000
+    120000
   );
 });

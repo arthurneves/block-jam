@@ -16,7 +16,7 @@ import {
   type State,
   type UndoStep,
 } from '../engine';
-import { findHint, type HintSuggestion } from '../engine/solver';
+import { findHint, hashPositions, type HintSuggestion } from '../engine/solver';
 import type { AudioEngine } from './audio/AudioEngine';
 import type { ConfettiSystem } from './Confetti';
 import { BoardInput, type ActivePower } from './Input';
@@ -197,7 +197,15 @@ export class GameController {
 
   public requestHint(): HintSuggestion | null {
     if (!this.state || this.won) return null;
-    const hint = findHint(this.state);
+    // Positions already passed through in this attempt (the undo stack holds every earlier state):
+    // the hint must not send the player back to one of them.
+    const avoid = new Set<number>();
+    for (const step of this.undoStack) {
+      if (step.prevAlive && step.prevX && step.prevY) {
+        avoid.add(hashPositions(step.prevAlive, step.prevX, step.prevY));
+      }
+    }
+    const hint = findHint(this.state, undefined, avoid);
     this.renderer.setHint(hint);
     if (hint) {
       this.usedPower = true;

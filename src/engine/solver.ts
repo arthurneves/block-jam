@@ -130,13 +130,20 @@ export function countFreeExits(lv: Level): number {
   return root.exits;
 }
 
-const hashState = (s: State): number => {
+/** Hash of piece positions + alive flags (shared by the solver and the Hint power). */
+export const hashPositions = (
+  alive: ArrayLike<number>,
+  x: ArrayLike<number>,
+  y: ArrayLike<number>
+): number => {
   let h = 17;
-  for (let i = 0; i < s.alive.length; i++) {
-    h = (Math.imul(h, 31) + (s.alive[i] ? s.x[i] * 64 + s.y[i] + 1 : 0)) | 0;
+  for (let i = 0; i < alive.length; i++) {
+    h = (Math.imul(h, 31) + (alive[i] ? x[i] * 64 + y[i] + 1 : 0)) | 0;
   }
   return h;
 };
+
+export const hashState = (s: State): number => hashPositions(s.alive, s.x, s.y);
 
 export function solve(lv: Level, nodeBudget = 400): SolveResult {
   const root = initState(lv);
@@ -246,8 +253,12 @@ function flushTarget(s: State, b: number, fromX: number, fromY: number): { x: nu
   return null;
 }
 
-/** Finds a helpful next macro-move from the current runtime state for the Hint power. */
-export function findHint(s: State, nodeBudget = 320): HintSuggestion | null {
+/**
+ * Finds a helpful next macro-move from the current runtime state for the Hint power.
+ * `avoid` holds hashes of positions the player already went through in this attempt, so the hint never sends
+ * them back to a previous position (no loops).
+ */
+export function findHint(s: State, nodeBudget = 700, avoid?: Set<number>): HintSuggestion | null {
   if (s.nAlive === 0) return null;
 
   // 1) A piece already flush against its open gate only needs to be pulled out.
@@ -280,7 +291,8 @@ export function findHint(s: State, nodeBudget = 320): HintSuggestion | null {
   type SearchNode = { s: State; m: number; first: HintSuggestion };
   const root = cloneState(s);
   const open: SearchNode[] = [];
-  const seen = new Set<number>([hashState(root)]);
+  const seen = new Set<number>(avoid ?? []);
+  seen.add(hashState(root));
 
   for (let b = 0; b < root.alive.length; b++) {
     if (!root.alive[b] || getBlockIce(root, b) > root.exits) continue;
@@ -334,6 +346,8 @@ export function findHint(s: State, nodeBudget = 320): HintSuggestion | null {
 
   if (witnessDirect) return witnessDirect;
 
+  // Last resort: any legal move, preferring one that does not go back to a position already visited.
+  let firstAny: HintSuggestion | null = null;
   for (let b = 0; b < s.alive.length; b++) {
     if (!s.alive[b] || getBlockIce(s, b) > s.exits) continue;
     const r = reachFrom(s, b);
@@ -341,8 +355,12 @@ export function findHint(s: State, nodeBudget = 320): HintSuggestion | null {
       if (k === r.startK) continue;
       const p = pathTo(r.parent, k);
       const dest = p[p.length - 1];
-      return { b, toX: dest[0], toY: dest[1], exits: false };
+      const cand: HintSuggestion = { b, toX: dest[0], toY: dest[1], exits: false };
+      if (!firstAny) firstAny = cand;
+      const c = cloneState(s);
+      for (const mv of pathToMoves(b, p)) applyMove(c, mv.b, mv.dx, mv.dy);
+      if (!avoid || !avoid.has(hashState(c))) return cand;
     }
   }
-  return null;
+  return firstAny;
 }
