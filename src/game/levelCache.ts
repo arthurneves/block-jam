@@ -1,4 +1,5 @@
 import { GEN_VERSION, generate, paramsForLevel, verify, type Level, type Params } from '../engine';
+import { ADVENTURE_SEED, prebuiltFileName, type PrebuiltFile } from '../config/prebuilt';
 import { getCachedLevelIdb, putCachedLevelIdb } from '../store/db';
 import type { GenRequest, GenResponse } from '../worker/gen.worker';
 
@@ -14,6 +15,34 @@ function cacheKey(index: number, seed: number, suffix = 'std'): string {
 /** Fast legacy path (no dense search) so the main thread never runs the expensive generator. */
 function quickLevel(index: number, seed: number, params: Params): Level {
   return generate(index, seed, { ...params, fillTarget: undefined });
+}
+
+/** Static pre-built level (public/levels/NNNN.json). Returns null when missing or invalid. */
+async function loadPrebuilt(index: number): Promise<Level | null> {
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}levels/${prebuiltFileName(index)}`);
+    if (!res.ok) return null;
+    const data = (await res.json()) as PrebuiltFile;
+    if (data.index !== index || !data.level || !verify(data.level).ok) return null;
+    return data.level;
+  } catch {
+    // Missing file (dev server answers with index.html), offline or parse error: generate instead
+    return null;
+  }
+}
+
+/** Dev server only: stores a freshly generated adventure level so it can be committed to the repository. */
+async function savePrebuiltDev(index: number, level: Level): Promise<void> {
+  const body: PrebuiltFile = { genVersion: GEN_VERSION, index, seed: ADVENTURE_SEED, level };
+  try {
+    await fetch('/__save-level', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    // dev convenience only
+  }
 }
 
 export interface LevelLoadMeta {
@@ -61,10 +90,20 @@ class LevelService {
       : 'std';
     const key = cacheKey(index, seed, suffix);
     const params = customParams ?? paramsForLevel(index);
+    const isAdventure = !customParams && seed === ADVENTURE_SEED;
 
     const mem = memoryCache.get(key);
     if (mem && verify(mem).ok) {
       return { level: mem, genMs: +(performance.now() - t0).toFixed(1), fromCache: true };
+    }
+
+    // Pre-built levels are frozen and win over any generated/cached copy
+    if (isAdventure) {
+      const pre = await loadPrebuilt(index);
+      if (pre) {
+        memoryCache.set(key, pre);
+        return { level: pre, genMs: +(performance.now() - t0).toFixed(1), fromCache: true };
+      }
     }
 
     const idbLv = await getCachedLevelIdb(key);
@@ -111,6 +150,9 @@ class LevelService {
         if (firstKey) memoryCache.delete(firstKey);
       }
       void putCachedLevelIdb(key, finalLv);
+      if (import.meta.env.DEV && isAdventure && (index < 3 || finalLv.meta.engine === 'dense-v4')) {
+        void savePrebuiltDev(index, finalLv);
+      }
     }
 
     return {

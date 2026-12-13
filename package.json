@@ -10,6 +10,7 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "fuzz": "tsx scripts/fuzz.ts",
+    "build:levels": "tsx scripts/build-levels.ts",
     "check-offline": "node scripts/check-offline.mjs"
   },
   "dependencies": {
