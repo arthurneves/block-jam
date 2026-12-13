@@ -25,6 +25,7 @@ import { BoardRenderer } from '../game/Renderer';
 import { PT_BR } from '../i18n/pt-BR';
 import type { PowerKey } from '../meta/chests';
 import type { SaveProfile } from '../store/save';
+import { isTestMode } from '../store/testlog';
 import { TestRecorder, type TestRecorderApi } from './TestRecorder';
 
 interface PlayViewProps {
@@ -218,8 +219,16 @@ export const PlayView: React.FC<PlayViewProps> = ({
     audio.playUiClick();
   };
 
+  // Test mode: unlimited hints (no coin cost, no cooldown)
+  const unlimitedHints = isTestMode();
+
   const handleHint = () => {
     audio.unlock();
+    if (unlimitedHints) {
+      const free = controllerRef.current?.requestHint();
+      if (free) testApiRef.current?.log('hint', { paid: false });
+      return;
+    }
     if (hintCooldown > 0) {
       if (profile.coins >= balance.powers.hint.price) {
         onConsumePower('hint', balance.powers.hint.price);
@@ -265,7 +274,9 @@ export const PlayView: React.FC<PlayViewProps> = ({
         icon={<Lightbulb className="w-5 h-5" />}
         label={PT_BR.hud.hint}
         badge={
-          hintCooldown > 0
+          unlimitedHints
+            ? '∞'
+            : hintCooldown > 0
             ? `${hintCooldown}s`
             : levelIndex < balance.powers.hint.unlockLevel && !customParams
             ? `F${balance.powers.hint.unlockLevel}`
@@ -274,7 +285,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
         locked={levelIndex < balance.powers.hint.unlockLevel && !customParams}
         disabled={
           hud.won ||
-          (hintCooldown > 0 && profile.coins < balance.powers.hint.price)
+          (!unlimitedHints && hintCooldown > 0 && profile.coins < balance.powers.hint.price)
         }
         active={false}
         onClick={handleHint}
