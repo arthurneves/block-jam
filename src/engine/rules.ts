@@ -181,7 +181,25 @@ export const canExit = (s: State, b: number): number =>
       )
     : -1;
 
-/** Checks whether block `b` is flush against the board edge of a matching open gate. */
+/** True when every cell of block `b` has an empty straight path (no wall, no other piece) to the board edge in direction `side`. */
+function pathClear(s: State, b: number, cells: [number, number][], side: number): boolean {
+  const { w, h, walls } = s.lv;
+  for (const [cx, cy] of cells) {
+    let px = s.x[b] + cx + DX[side];
+    let py = s.y[b] + cy + DY[side];
+    while (px >= 0 && py >= 0 && px < w && py < h) {
+      const i = py * w + px;
+      if (walls[i]) return false;
+      const o = s.occ[i];
+      if (o !== -1 && o !== b) return false;
+      px += DX[side];
+      py += DY[side];
+    }
+  }
+  return true;
+}
+
+/** Checks whether block `b` is flush against the board edge of a matching open gate with a clear path for every cell. */
 export function canExitAtBorder(s: State, b: number): number {
   if (!s.alive[b]) return -1;
   const d = s.lv.blocks[b];
@@ -210,10 +228,12 @@ export function canExitAtBorder(s: State, b: number): number {
     const lo = horizontalEdge ? minX : minY;
     const hi = horizontalEdge ? maxX : maxY;
     if (lo < g.start || hi > g.start + g.len - 1) continue;
-    if (g.side === 0 && minY === 0) return gi;
-    if (g.side === 1 && maxX === s.lv.w - 1) return gi;
-    if (g.side === 2 && maxY === s.lv.h - 1) return gi;
-    if (g.side === 3 && minX === 0) return gi;
+    const flush =
+      (g.side === 0 && minY === 0) ||
+      (g.side === 1 && maxX === s.lv.w - 1) ||
+      (g.side === 2 && maxY === s.lv.h - 1) ||
+      (g.side === 3 && minX === 0);
+    if (flush && pathClear(s, b, cells, g.side)) return gi;
   }
   return -1;
 }
