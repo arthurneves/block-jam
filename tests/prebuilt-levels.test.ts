@@ -1,20 +1,19 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { countFreeExits, verify } from '../src/engine';
 import { ADVENTURE_SEED, type PrebuiltFile } from '../src/config/prebuilt';
 
-const dir = path.resolve(process.cwd(), 'public', 'levels');
-const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^\d{4}\.json$/.test(f)).sort() : [];
+const modules = import.meta.glob('../public/levels/*.json', { eager: true, import: 'default' }) as Record<string, PrebuiltFile>;
+const entries = Object.entries(modules)
+  .map(([p, data]) => ({ name: p.split('/').pop() as string, data }))
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 describe('prebuilt levels', () => {
   it('file names are NNNN.json starting at 0001 without gaps', () => {
-    files.forEach((f, i) => expect(f).toBe(`${String(i + 1).padStart(4, '0')}.json`));
+    entries.forEach((e, i) => expect(e.name).toBe(`${String(i + 1).padStart(4, '0')}.json`));
   });
 
-  it.each(files)('%s is a valid level', (f) => {
-    const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')) as PrebuiltFile;
-    expect(data.index).toBe(Number(f.slice(0, 4)));
+  it.each(entries)('$name is a valid level', ({ name, data }) => {
+    expect(data.index).toBe(Number(name.slice(0, 4)));
     expect(data.seed).toBe(ADVENTURE_SEED);
     expect(verify(data.level).ok).toBe(true);
     const colors = new Set(data.level.blocks.map((b) => b.color));
