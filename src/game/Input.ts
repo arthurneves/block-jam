@@ -130,6 +130,9 @@ export class BoardInput {
 
   private onDown = (e: PointerEvent): void => {
     this.cb.onFirstGesture();
+    // Only the board canvas starts a drag. Taps on modals, HUD buttons and overlays bubble up to this
+    // container, and must not pick a piece behind them or capture the pointer (which steals the click).
+    if (!(e.target instanceof HTMLCanvasElement)) return;
     if (this.activePointerId !== null) return; // Ignore second finger
 
     const s = this.getState();
