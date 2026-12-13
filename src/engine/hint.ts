@@ -4,9 +4,6 @@ import type { State } from './types';
 
 const pk = (x: number, y: number): number => (y + 64) * 256 + (x + 64);
 
-/** Witness index chosen as the target while the board is off the generator path (one per level). */
-const targetByLevel = new WeakMap<object, number>();
-
 /** Continue the generator solution (witness) from the current state, comparing only pieces that are still alive. */
 function hintFromWitness(s: State): HintSuggestion | null {
   const w = s.lv.witness;
@@ -67,8 +64,9 @@ interface Candidate {
 }
 
 /**
- * Off the witness path: pick a witness position and send one piece at a time to its place there. The chosen
- * position is kept between calls while it stays valid, so the hints do not flip between different targets.
+ * Heads for a witness position and sends one piece at a time to its place there. The preferred target is the last
+ * witness position where every piece still alive is on the board, i.e. right before the next of them exits. Detours
+ * the witness makes for pieces that already left are skipped. The closest position is the fallback.
  */
 function hintReturnToWitness(s: State, avoid?: Set<number>): HintSuggestion | null {
   const w = s.lv.witness;
@@ -94,15 +92,17 @@ function hintReturnToWitness(s: State, avoid?: Set<number>): HintSuggestion | nu
       settle(sim);
     }
   }
+  let last = -1;
   let best = -1;
   for (let i = 0; i < cands.length; i++) {
     const c = cands[i];
-    if (c && c.mism > 0 && (best < 0 || c.mism <= (cands[best] as Candidate).mism)) best = i;
+    if (!c) continue;
+    last = i;
+    if (c.mism > 0 && (best < 0 || c.mism <= (cands[best] as Candidate).mism)) best = i;
   }
-  const kept = targetByLevel.get(s.lv);
   const order: number[] = [];
-  if (kept !== undefined && cands[kept] && (cands[kept] as Candidate).mism > 0) order.push(kept);
-  if (best >= 0 && best !== kept) order.push(best);
+  if (last >= 0 && (cands[last] as Candidate).mism > 0) order.push(last);
+  if (best >= 0 && best !== last) order.push(best);
   for (const i of order) {
     const c = cands[i] as Candidate;
     for (let b = 0; b < n; b++) {
@@ -112,11 +112,9 @@ function hintReturnToWitness(s: State, avoid?: Set<number>): HintSuggestion | nu
       if (tx === s.x[b] && ty === s.y[b]) continue;
       if (!reachFrom(s, b).parent.has(pk(tx, ty))) continue;
       if (revisits(s, b, tx, ty, avoid)) continue;
-      targetByLevel.set(s.lv, i);
       return { b, toX: tx, toY: ty, exits: false, fromWitness: true };
     }
   }
-  targetByLevel.delete(s.lv);
   return null;
 }
 
@@ -128,16 +126,15 @@ function revisits(s: State, b: number, toX: number, toY: number, avoid?: Set<num
 }
 
 /**
- * Hint planner. Exits and pulls come first, then the generator solution (known to be solvable), then a move that
- * goes back to that path. avoid holds positions already visited in this attempt.
+ * Hint planner. Exits and pulls come first, then a move toward the generator solution (known to be solvable),
+ * then the next step of that solution. avoid holds positions already visited in this attempt.
  */
 export function planHint(s: State, avoid?: Set<number>): HintSuggestion | null {
   const base = findHint(s, 0, avoid);
   if (!base || base.exits) return base;
+  const back = hintReturnToWitness(s, avoid);
+  if (back) return back;
   const next = hintFromWitness(s);
-  if (next && !revisits(s, next.b, next.toX, next.toY, avoid)) {
-    targetByLevel.delete(s.lv);
-    return next;
-  }
-  return hintReturnToWitness(s, avoid) ?? base;
+  if (next && !revisits(s, next.b, next.toX, next.toY, avoid)) return next;
+  return base;
 }
