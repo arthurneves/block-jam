@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { GEN_VERSION } from '../engine';
 import type { GameController, HudSnapshot } from '../game/GameLoop';
 import {
@@ -168,8 +169,9 @@ export const TestRecorder: React.FC<TestRecorderProps> = ({
     setSavedMsg(true);
   };
 
-  return (
-    <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-md rounded-2xl bg-[#241b35] border border-amber-300/50 p-3 shadow-2xl space-y-2">
+  // Portal to document.body: PlayView is a fixed stacking context, so a z-index inside it cannot beat the victory overlay
+  return createPortal(
+    <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[200] w-[92%] max-w-md rounded-2xl bg-[#241b35] border border-amber-300/50 p-3 shadow-2xl space-y-2">
       <div className="text-xs font-extrabold text-amber-300">
         Modo de teste: dificuldade da fase {levelIndex}
       </div>
@@ -200,6 +202,7 @@ export const TestRecorder: React.FC<TestRecorderProps> = ({
         className="w-full min-h-10 rounded-xl bg-black/40 border border-white/15 px-3 text-sm text-white"
       />
       {savedMsg && <div className="text-[10px] font-bold text-emerald-300">Salvo no log de teste</div>}
-    </div>
+    </div>,
+    document.body
   );
 };
