@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyMove, canExitAtBorder, exitBlockAtBorder, initPlayState } from '../src/engine';
-import { findHint, hashState } from '../src/engine/solver';
+import { hashState } from '../src/engine/solver';
+import { planHint } from '../src/engine/hint';
 import type { PrebuiltFile } from '../src/config/prebuilt';
 
 const modules = import.meta.glob('../public/levels/*.json', { eager: true, import: 'default' }) as Record<string, PrebuiltFile>;
@@ -20,7 +21,7 @@ describe('hint power', () => {
       const visited = new Set<number>([hashState(s)]);
       const cap = data.level.blocks.length * 10;
       for (let i = 0; i < cap && s.nAlive > 0; i++) {
-        const h = findHint(s, undefined, visited);
+        const h = planHint(s, visited);
         expect(h, `level ${idx}: no hint at step ${i}`).not.toBeNull();
         if (!h) return;
         if (h.exits && canExitAtBorder(s, h.b) >= 0) {
