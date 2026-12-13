@@ -25,6 +25,7 @@ import { BoardRenderer } from '../game/Renderer';
 import { PT_BR } from '../i18n/pt-BR';
 import type { PowerKey } from '../meta/chests';
 import type { SaveProfile } from '../store/save';
+import { TestRecorder, type TestRecorderApi } from './TestRecorder';
 
 interface PlayViewProps {
   levelIndex: number;
@@ -58,6 +59,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
 
   const rendererRef = useRef<BoardRenderer | null>(null);
   const controllerRef = useRef<GameController | null>(null);
+  const testApiRef = useRef<TestRecorderApi | null>(null);
 
   const [hud, setHud] = useState<HudSnapshot>({
     levelIndex,
@@ -113,6 +115,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
       onPowerConsumed: (power) => {
         if (power !== 'none') {
           onConsumePowerRef.current(power);
+          testApiRef.current?.log('power', { power });
         }
         setActivePower('none');
       },
@@ -177,6 +180,14 @@ export const PlayView: React.FC<PlayViewProps> = ({
         ctrl.loadLevel(lv);
         const rect = el.getBoundingClientRect();
         rend.resize(rect.width, rect.height, ctrl.state, confetti);
+        const dims = lv as unknown as { w?: number; h?: number };
+        const metaFill = (lv.meta as unknown as { fill?: number }).fill;
+        testApiRef.current?.onLevelLoaded({
+          w: dims.w ?? null,
+          h: dims.h ?? null,
+          blocks: lv.blocks.length,
+          fill: typeof metaFill === 'number' ? metaFill : null,
+        });
       }
       if (!customParams) {
         levelService.pregenerateAhead(levelIndex, seed);
@@ -213,12 +224,14 @@ export const PlayView: React.FC<PlayViewProps> = ({
       if (profile.coins >= balance.powers.hint.price) {
         onConsumePower('hint', balance.powers.hint.price);
         controllerRef.current?.requestHint();
+        testApiRef.current?.log('hint', { paid: true });
         setHintCooldown(balance.powers.hint.cooldownSec);
       }
       return;
     }
     const res = controllerRef.current?.requestHint();
     if (res) {
+      testApiRef.current?.log('hint', { paid: false });
       setHintCooldown(balance.powers.hint.cooldownSec);
     }
   };
@@ -243,7 +256,9 @@ export const PlayView: React.FC<PlayViewProps> = ({
         active={false}
         onClick={() => {
           audio.unlock();
-          controllerRef.current?.undo();
+          if (controllerRef.current?.undo()) {
+            testApiRef.current?.log('undo');
+          }
         }}
       />
       <PowerButton
@@ -401,6 +416,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
             aria-label="Reiniciar"
             onClick={() => {
               audio.unlock();
+              testApiRef.current?.log('restart');
               controllerRef.current?.restart();
             }}
             className="w-11 h-11 rounded-2xl bg-black/35 backdrop-blur-md border border-white/15 flex items-center justify-center text-white active:scale-95 transition-transform"
@@ -490,6 +506,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
               type="button"
               onClick={() => {
                 setPaused(false);
+                testApiRef.current?.log('restart');
                 controllerRef.current?.restart();
               }}
               className="w-full min-h-12 rounded-2xl bg-white/10 text-white font-bold flex items-center justify-center gap-2"
@@ -559,6 +576,17 @@ export const PlayView: React.FC<PlayViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Test mode recorder (renders nothing unless enabled in settings) */}
+      <TestRecorder
+        levelIndex={levelIndex}
+        seed={seed}
+        mode={modeLabel ?? 'aventura'}
+        hud={hud}
+        paused={paused}
+        controllerRef={controllerRef}
+        apiRef={testApiRef}
+      />
     </div>
   );
 };
