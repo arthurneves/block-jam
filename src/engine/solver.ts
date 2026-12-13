@@ -1,5 +1,6 @@
 import {
   applyMove,
+  canExitAtBorder,
   cloneState,
   exitGateAt,
   fits,
@@ -223,15 +224,51 @@ function hintFromWitness(s: State): HintSuggestion | null {
   return null;
 }
 
+/**
+ * The solver treats a piece as exited as soon as it has a clear straight line to its gate, but in the real game
+ * it must be flush against the border and pulled out. From a position with a clear line, slide the piece along
+ * each direction until it is flush against the border of an open matching gate.
+ */
+function flushTarget(s: State, b: number, fromX: number, fromY: number): { x: number; y: number } | null {
+  const probe = cloneState(s);
+  const cells = getBlockCells(probe, b);
+  for (let dir = 0; dir < 4; dir++) {
+    applyMove(probe, b, fromX - probe.x[b], fromY - probe.y[b]);
+    let guard = 0;
+    while (
+      guard++ < 64 &&
+      fits(probe.lv, probe.occ, cells, probe.x[b] + DX[dir], probe.y[b] + DY[dir], b)
+    ) {
+      applyMove(probe, b, DX[dir], DY[dir]);
+    }
+    if (canExitAtBorder(probe, b) >= 0) return { x: probe.x[b], y: probe.y[b] };
+  }
+  return null;
+}
+
 /** Finds a helpful next macro-move from the current runtime state for the Hint power. */
 export function findHint(s: State, nodeBudget = 320): HintSuggestion | null {
   if (s.nAlive === 0) return null;
 
+  // 1) A piece already flush against its open gate only needs to be pulled out.
+  for (let b = 0; b < s.alive.length; b++) {
+    if (!s.alive[b]) continue;
+    const gi = canExitAtBorder(s, b);
+    if (gi >= 0) {
+      const side = s.lv.gates[gi].side;
+      return { b, toX: s.x[b] + DX[side], toY: s.y[b] + DY[side], exits: true };
+    }
+  }
+
+  // 2) A piece with a clear line to its gate: send it straight to the border, flush with the gate.
   for (let b = 0; b < s.alive.length; b++) {
     if (!s.alive[b] || getBlockIce(s, b) > s.exits) continue;
     const r = reachFrom(s, b);
     if (r.exitPos.length > 0) {
-      const path = pathTo(r.parent, r.exitPos[0]);
+      const k = r.exitPos[0];
+      const flush = flushTarget(s, b, (k & 255) - 64, (k >> 8) - 64);
+      if (flush) return { b, toX: flush.x, toY: flush.y, exits: true };
+      const path = pathTo(r.parent, k);
       const dest = path[path.length - 1];
       if (dest) return { b, toX: dest[0], toY: dest[1], exits: true };
     }
