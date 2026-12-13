@@ -109,6 +109,10 @@ export interface Params {
   minFirstExit?: number;
   /** Max pieces that may leave at the start without any other piece moving (default 1). */
   maxFreeExits?: number;
+  /** Max legal unit moves per piece at the start (tight boards). */
+  maxLegalPerBlock?: number;
+  /** Min unit moves before a second piece can leave (heuristic upper bound; capped search). */
+  minSecondExit?: number;
   /** Deterministic cap of search expansions per generate() call; when exhausted the legacy generator is used. */
   nodeBudget?: number;
   /** When the stuck pieces are at most this share of the board they are dropped at once (default 0.3). */

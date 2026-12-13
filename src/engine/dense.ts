@@ -432,6 +432,67 @@ function firstExitLB(lv: Level, cap: number): number {
   return found >= 0 ? found : Infinity;
 }
 
+/**
+ * Heuristic upper bound (capped best-first search) on the unit moves needed until `k` pieces have left.
+ * Returns Infinity when it is not found within `cap` expansions, i.e. the opening is deep.
+ */
+function movesToExits(lv: Level, k: number, cap: number): number {
+  const n = lv.blocks.length;
+  const ext = lv.blocks.map((b) => extents(b.cells as Cells));
+  const gateOf: Gate[] = [];
+  for (const g of lv.gates) gateOf[g.color] = g;
+  const hf = (x: Int16Array, y: Int16Array, alive: Uint8Array): number => {
+    const ds: number[] = [];
+    for (let b = 0; b < n; b++) {
+      if (!alive[b]) continue;
+      const g = gateOf[lv.blocks[b].color];
+      const [ew, eh] = ext[b];
+      let mis: number;
+      let depth: number;
+      if (g.side % 2 === 0) {
+        mis = Math.max(0, g.start - x[b], x[b] + ew - 1 - (g.start + g.len - 1));
+        depth = g.side === 0 ? y[b] : lv.h - 1 - (y[b] + eh - 1);
+      } else {
+        mis = Math.max(0, g.start - y[b], y[b] + eh - 1 - (g.start + g.len - 1));
+        depth = g.side === 1 ? lv.w - 1 - (x[b] + ew - 1) : x[b];
+      }
+      ds.push(mis + depth);
+    }
+    ds.sort((a, b) => a - b);
+    return ds.slice(0, Math.max(1, k)).reduce((s, v) => s + v, 0);
+  };
+  const root0 = initState(lv);
+  settle(root0);
+  if (root0.exits >= k) return 0;
+  const scratch = initState(lv);
+  const nodes: Node[] = [{ x: Int16Array.from(root0.x), y: Int16Array.from(root0.y), alive: Uint8Array.from(root0.alive), parent: -1, mv: null, depth: 0 }];
+  const seen = new Set<string>([keyOf(nodes[0].x, nodes[0].y, nodes[0].alive)]);
+  const heap = new Heap();
+  heap.push(hf(nodes[0].x, nodes[0].y, nodes[0].alive), 0);
+  let expanded = 0;
+  let best = Infinity;
+  while (heap.size > 0 && expanded < cap) {
+    const [pr, id] = heap.pop();
+    if (pr >= best) break;
+    const node = nodes[id];
+    expanded++;
+    expandNode(scratch, node, n, (b, d) => {
+      const kk = keyOf(scratch.x, scratch.y, scratch.alive);
+      if (seen.has(kk)) return false;
+      seen.add(kk);
+      const depth = node.depth + 1;
+      if (scratch.exits >= k) {
+        if (depth < best) best = depth;
+        return false;
+      }
+      nodes.push({ x: Int16Array.from(scratch.x), y: Int16Array.from(scratch.y), alive: Uint8Array.from(scratch.alive), parent: id, mv: { b, dx: DX[d], dy: DY[d] }, depth });
+      heap.push(hf(scratch.x, scratch.y, scratch.alive) + depth, nodes.length - 1);
+      return false;
+    });
+  }
+  return best;
+}
+
 /** Auto-exit is not monotone: when blocks are removed, others may leave earlier, so stale moves are dropped. */
 function replayFilter(lv: Level, moves: Move[]): Move[] {
   const s = initState(lv);
@@ -480,6 +541,14 @@ function laneBlockers(lv: Level): number[] {
   return out;
 }
 
+/** Legal unit moves (all pieces, 4 directions) in the starting position. */
+function legalMoves(lv: Level): number {
+  const s = initState(lv);
+  let legal = 0;
+  for (let b = 0; b < lv.blocks.length; b++) for (let q = 0; q < 4; q++) if (canMove(s, b, DX[q], DY[q])) legal++;
+  return legal;
+}
+
 function tryDense(index: number, seed: number, p: Params, r: Rng, attempt: number, budget: Budget): DenseResult {
   const { w, h } = p;
   const { walls } = buildLayoutWalls(r, w, h, index, p.walls);
@@ -503,6 +572,10 @@ function tryDense(index: number, seed: number, p: Params, r: Rng, attempt: numbe
     witness: [],
     meta: { colors: nc, scrambleSteps: 0, immediateExits: 0, attempts: attempt + 1, fill: 0, engine: 'dense-v4' },
   };
+  // Cheap pre-check on the packed board (removing pieces later only adds legal moves)
+  if (p.maxLegalPerBlock !== undefined && legalMoves(lv) > lv.blocks.length * p.maxLegalPerBlock * 0.85) {
+    return { fail: 'packed-mobile' };
+  }
   const maxRepairs = p.maxRepairs ?? 6;
   const minKeep = Math.max(4, Math.ceil(pl.blocks.length * (p.minKeepRatio ?? 0.75)));
   const pruneAllRatio = p.pruneAllRatio ?? 0.3;
@@ -557,6 +630,10 @@ function tryDense(index: number, seed: number, p: Params, r: Rng, attempt: numbe
   // Pieces that can leave without any other piece moving ("free exits"): at most maxFreeExits (default 1)
   const freeExits = countFreeExits(lv);
   if (freeExits > (p.maxFreeExits ?? 1)) return { fail: 'free' };
+  // Tight boards: few legal unit moves per piece at the start
+  if (p.maxLegalPerBlock !== undefined && legalMoves(lv) > lv.blocks.length * p.maxLegalPerBlock) return { fail: 'mobile' };
+  // Ordering: a second piece must not follow the first one within a couple of moves
+  if (p.minSecondExit && movesToExits(lv, 2, 600) < p.minSecondExit) return { fail: 'cascade' };
   let cells = 0;
   for (const b of lv.blocks) cells += b.cells.length;
   lv.meta.fill = +(cells / Math.max(1, pl.freeCells)).toFixed(2);
