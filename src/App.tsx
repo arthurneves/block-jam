@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { ADVENTURE_SEED } from './config/prebuilt';
 import type { Params } from './engine';
 import { AudioEngine } from './game/audio/AudioEngine';
 import { ConfettiSystem } from './game/Confetti';
@@ -69,7 +70,7 @@ export function App() {
   const [playTarget, setPlayTarget] = useState<PlayTarget>({
     mode: 'adventure',
     levelIndex: 1,
-    seed: 20261211,
+    seed: ADVENTURE_SEED,
     runKey: 1,
   });
   const [victory, setVictory] = useState<VictoryState | null>(null);
@@ -146,10 +147,11 @@ export function App() {
     audio.unlock();
     audio.playUiClick();
     setVictory(null);
+    // Adventure levels use one fixed seed (the same level N on every device), which allows pre-built levels
     setPlayTarget((prev) => ({
       mode: 'adventure',
       levelIndex,
-      seed: profile.profileSeed,
+      seed: ADVENTURE_SEED,
       runKey: prev.runKey + 1,
     }));
     setScreen('play');
@@ -412,7 +414,7 @@ export function App() {
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-[#1b1426]">
-      {/* PWA Update Banner — shown ONLY outside active puzzle gameplay */}
+      {/* PWA Update Banner - shown ONLY outside active puzzle gameplay */}
       {needRefresh && screen !== 'play' && (
         <div
           className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md rounded-2xl bg-[#241b35] border border-emerald-400/50 px-4 py-3 shadow-2xl flex items-center justify-between gap-3"
