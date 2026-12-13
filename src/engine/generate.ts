@@ -4,7 +4,7 @@ import { generate as generateLegacy } from './generator';
 import type { Level, Params } from './types';
 import { verify } from './verify';
 
-export const GEN_VERSION = 6;
+export const GEN_VERSION = 7;
 
 const cache = new Map<string, string>();
 

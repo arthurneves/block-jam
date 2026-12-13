@@ -42,8 +42,8 @@ export function paramsForLevel(n: number): Params {
     iceGateP: n < 6 ? 0 : 0.15 + 0.2 * t,
     minDist: n < 3 ? 0 : 1,
     // Dense-pack generator (v4) knobs; undefined fillTarget => legacy generator
-    fillTarget: n < 3 ? undefined : Math.min(0.68, 0.42 + 0.008 * (n - 3) + (n % 10 === 0 ? 0.03 : n % 5 === 0 ? 0.015 : 0)),
-    minBlocks: n < 4 ? 4 : Math.round(6 + 12 * t + beat * 2),
+    fillTarget: n < 3 ? undefined : Math.min(0.72, 0.47 + 0.008 * (n - 3) + (n % 10 === 0 ? 0.03 : n % 5 === 0 ? 0.015 : 0)),
+    minBlocks: n < 4 ? 4 : Math.round(7 + 14 * t + beat * 2),
     maxBlocks: 40,
     // At most one piece may leave at the start without other pieces moving first
     maxFreeExits: 1,
@@ -54,7 +54,7 @@ export function paramsForLevel(n: number): Params {
     maxRepairs: 6,
     witnessCap: 1200,
     firstCap: 800,
-    nodeBudget: n < 60 ? 24000 : 36000,
+    nodeBudget: n < 60 ? 30000 : 40000,
     pruneAllRatio: 0.3,
   };
 }
