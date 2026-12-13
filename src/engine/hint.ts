@@ -64,9 +64,9 @@ interface Candidate {
 }
 
 /**
- * Heads for a witness position and sends one piece at a time to its place there. The preferred target is the last
- * witness position where every piece still alive is on the board, i.e. right before the next of them exits. Detours
- * the witness makes for pieces that already left are skipped. The closest position is the fallback.
+ * Off the witness path: send one piece at a time to its place in a witness position. Targets, in order: the position
+ * closest to the current state, then the last position where every piece still alive is on the board (right before
+ * the next of them exits).
  */
 function hintReturnToWitness(s: State, avoid?: Set<number>): HintSuggestion | null {
   const w = s.lv.witness;
@@ -101,8 +101,8 @@ function hintReturnToWitness(s: State, avoid?: Set<number>): HintSuggestion | nu
     if (c.mism > 0 && (best < 0 || c.mism <= (cands[best] as Candidate).mism)) best = i;
   }
   const order: number[] = [];
-  if (last >= 0 && (cands[last] as Candidate).mism > 0) order.push(last);
-  if (best >= 0 && best !== last) order.push(best);
+  if (best >= 0) order.push(best);
+  if (last >= 0 && last !== best && (cands[last] as Candidate).mism > 0) order.push(last);
   for (const i of order) {
     const c = cands[i] as Candidate;
     for (let b = 0; b < n; b++) {
@@ -126,15 +126,13 @@ function revisits(s: State, b: number, toX: number, toY: number, avoid?: Set<num
 }
 
 /**
- * Hint planner. Exits and pulls come first, then a move toward the generator solution (known to be solvable),
- * then the next step of that solution. avoid holds positions already visited in this attempt.
+ * Hint planner. Exits and pulls come first, then the next step of the generator solution (known to be solvable),
+ * then a move back toward it. avoid holds positions already visited in this attempt.
  */
 export function planHint(s: State, avoid?: Set<number>): HintSuggestion | null {
   const base = findHint(s, 0, avoid);
   if (!base || base.exits) return base;
-  const back = hintReturnToWitness(s, avoid);
-  if (back) return back;
   const next = hintFromWitness(s);
   if (next && !revisits(s, next.b, next.toX, next.toY, avoid)) return next;
-  return base;
+  return hintReturnToWitness(s, avoid) ?? base;
 }
