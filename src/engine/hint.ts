@@ -136,3 +136,51 @@ export function planHint(s: State, avoid?: Set<number>): HintSuggestion | null {
   if (next && !revisits(s, next.b, next.toX, next.toY, avoid)) return next;
   return hintReturnToWitness(s, avoid) ?? base;
 }
+
+type HintFn = (st: State, av?: Set<number>) => HintSuggestion | null;
+
+/** Most extra steps of the same piece that can be folded into one hint. */
+const MAX_MERGE = 8;
+
+/**
+ * One hint = one move of one piece. While the step after the suggested move is again for the same piece, it is
+ * simulated and added to the destination, so the player makes a single drag. Stops when the next step belongs to
+ * another piece, when it would send the piece back to a cell it already passed, or when it takes the piece out.
+ */
+function consolidate(
+  s: State,
+  avoid: Set<number> | undefined,
+  first: HintSuggestion | null,
+  next: HintFn
+): HintSuggestion | null {
+  if (!first || first.exits) return first;
+  const b = first.b;
+  const look = new Set<number>(avoid ?? []);
+  look.add(hashState(s));
+  const seenPos = new Set<number>([pk(s.x[b], s.y[b]), pk(first.toX, first.toY)]);
+  const sim = cloneState(s);
+  let toX = first.toX;
+  let toY = first.toY;
+  let exits = false;
+  for (let i = 0; i < MAX_MERGE; i++) {
+    applyMove(sim, b, toX - sim.x[b], toY - sim.y[b]);
+    const nx = next(sim, look);
+    if (!nx || nx.b !== b) break;
+    const k = pk(nx.toX, nx.toY);
+    if (seenPos.has(k)) break;
+    seenPos.add(k);
+    toX = nx.toX;
+    toY = nx.toY;
+    if (nx.exits) {
+      exits = true;
+      break;
+    }
+  }
+  return { ...first, toX, toY, exits };
+}
+
+/** Default hint for the game: the search-based findHint, folded into one move per piece. */
+export function consolidatedHint(s: State, avoid?: Set<number>): HintSuggestion | null {
+  const fn: HintFn = (st, av) => findHint(st, undefined, av);
+  return consolidate(s, avoid, fn(s, avoid), fn);
+}
