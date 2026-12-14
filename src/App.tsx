@@ -34,6 +34,7 @@ import {
 import { ChestModal } from './ui/ChestModal';
 import { CollectionView } from './ui/CollectionView';
 import { DailyView } from './ui/DailyView';
+import { GalleryView } from './ui/GalleryView';
 import { HomeView } from './ui/HomeView';
 import { PlayView } from './ui/PlayView';
 import { SettingsView } from './ui/SettingsView';
@@ -42,7 +43,7 @@ import { VictoryOverlay } from './ui/VictoryOverlay';
 import { WorldsView } from './ui/WorldsView';
 import { ZenView } from './ui/ZenView';
 
-type Screen = 'home' | 'daily' | 'worlds' | 'play' | 'shop' | 'collection' | 'zen' | 'settings';
+type Screen = 'home' | 'daily' | 'worlds' | 'play' | 'shop' | 'collection' | 'zen' | 'settings' | 'gallery';
 
 interface PlayTarget {
   mode: 'adventure' | 'daily' | 'zen';
@@ -66,7 +67,11 @@ interface VictoryState {
 
 export function App() {
   const [profile, setProfile] = useState<SaveProfile | null>(null);
-  const [screen, setScreen] = useState<Screen>('home');
+  const [screen, setScreen] = useState<Screen>(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('gallery') === '1'
+      ? 'gallery'
+      : 'home'
+  );
   const [playTarget, setPlayTarget] = useState<PlayTarget>({
     mode: 'adventure',
     levelIndex: 1,
@@ -537,6 +542,10 @@ export function App() {
           }}
           onBack={() => setScreen('home')}
         />
+      )}
+
+      {screen === 'gallery' && (
+        <GalleryView profile={profile} confetti={confetti} onBack={() => setScreen('home')} />
       )}
 
       {screen === 'play' && (

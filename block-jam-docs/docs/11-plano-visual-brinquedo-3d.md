@@ -1,6 +1,6 @@
 # 11 — Plano visual: estilo "brinquedo 3D"
 
-Status: decisões fechadas em 14/12/2026 (seção 9). Pronto para começar pela Fase 0.
+Status: decisões fechadas em 14/12/2026 (seção 9). Fase 0 em andamento: a galeria de debug está pronta (`?gallery=1`); faltam as capturas "antes" no iPad.
 
 ## 1. Objetivo
 
@@ -17,7 +17,7 @@ Originalidade: a referência é de outro jogo. Ela serve de direção de estilo 
 
 - Banner de título, HUD (nível, cronômetro, moedas) e botão de engrenagem: tratar junto com "Timer por fase" do To-do.
 - Barra de poderes e seus ícones: é outro item do To-do (Poderes).
-- Acessibilidade visual, como daltonismo: revisar depois do novo visual. O modo daltônico que existe hoje continua funcionando como está, sem trabalho novo.
+- Acessibilidade visual, como daltonismo: revisar depois do novo visual. O modo daltônico que existe hoje continua funcionando, sem trabalho novo (a única mudança é vir desligado por padrão).
 - Celular: o alvo é o iPad.
 
 ## 2. Requisitos (da referência)
@@ -41,22 +41,27 @@ Originalidade: a referência é de outro jogo. Ela serve de direção de estilo 
 | Área | Hoje | Onde |
 |---|---|---|
 | Renderização | Canvas 2D em 3 camadas (fundo, tabuleiro, FX). O fundo só é redesenhado quando fica sujo; o tabuleiro, quando algo muda | `src/game/Renderer.ts` |
-| Peças | Atlas pré-renderizado por (estilo, célula, dpr) com 9 cores e curinga. 6 estilos: wood, jelly, neon, crystal, pixel, gold. Padrão: wood. Sombra por peça com `shadowBlur` | `Renderer.ts`, `palette.ts` |
+| Peças | Atlas pré-renderizado por (estilo, célula, dpr) com 9 cores e curinga. 6 estilos: wood, jelly, neon, crystal, pixel, gold; padrão wood. Sombra por peça com `shadowBlur`. Os estilos são cosméticos vendidos na loja | `Renderer.ts`, `palette.ts`, `ShopView.tsx` |
+| Estilo no perfil | `settings.blockStyle` e `unlockedCosmetics.blockStyle`; preço em `balance.cosmeticPrices.blockStyle`; o tipo `BlockStyleId` vem de `palette.ts`; os baús também podem entregar estilos (`App.tsx`, `meta/chests.ts`). As Configurações não têm seletor de estilo | `save.ts`, `App.tsx`, `ShopView.tsx` |
+| Salvamento | `CURRENT_SCHEMA_VERSION = 2`; `migrateProfile` preserva o progresso | `src/store/save.ts` |
+| Daltonismo | `colorblind: true` por padrão: hoje todas as peças e portas mostram símbolo | `save.ts`, `Renderer.ts` |
 | Cores | `BLOCK_COLORS`: fill, light, dark, glow e símbolo por cor. Paleta chapada, estilo de interface | `palette.ts` |
 | Mundos | 10 mundos de 25 fases com bgTop, bgBottom, boardBg, boardFrame, gridLine, wallColor e accent. Todos escuros | `palette.ts` (`WORLDS`) |
 | Paredes | `Level.walls` (boolean por célula), desenhadas como quadrado arredondado com um X | `Renderer.renderBackground` |
 | Padrões de parede | `open`, `corners`, `l-shape`, `u-shape`, `pillar`; em `open`, paredes aleatórias. Escolha por `index % pool` | `src/engine/layouts.ts` |
-| Portas | Retângulo arredondado com brilho; símbolo só no modo daltônico; porta com gelo mostra o texto de gelo com o número | `Renderer.drawGate` |
-| Gelo de peça | `BlockDef.ice`; o contador restante é `ice − saídas` e vai para `drawPolyomino` | `Renderer.drawBlock`, `types.ts` |
+| Portas | Retângulo arredondado com brilho; símbolo só no modo daltônico; porta com gelo mostra o número com o floco | `Renderer.drawGate` |
+| Gelo de peça | `BlockDef.ice`; contador restante = `ice − saídas`. Hoje o gelo é uma camada azul translúcida (55%) sobre a cor real da peça, mais um contorno claro e um selo escuro com o floco e o número: a cor aparece por baixo | `Renderer.drawPolyomino` |
+| Gerador | O gerador denso (nível ≥ 3) chama `buildLayoutWalls` antes de colocar as peças; `placeGates` não usa bocas sobre paredes. Níveis 1–2 e o plano B usam `generator.ts` | `dense.ts`, `generate.ts` |
+| Telemetria | `?debug=1` mostra FPS e CPU por quadro no jogo; `?gallery=1` abre a galeria de debug (F0) | `PlayView.tsx`, `GalleryView.tsx` |
 | HUD e poderes | Componentes React; fora de escopo desta rodada | `src/ui/PlayView.tsx` |
 
-Limites desta leitura: o trecho final de `drawPolyomino` (como o gelo é desenhado hoje) e o uso de `buildLayoutWalls` pelo gerador denso (`dense.ts`) serão lidos na Fase 0.
+Ainda não lidos: `generator.ts` (gerador antigo), `meta/chests.ts` (baús que sorteiam estilos de peça) e `balance.json`.
 
 ## 4. Direção de arte
 
 ### 4.1 Peça "tijolinho" (R-01, R-11)
 
-Novo estilo de peça, `brick`, que substitui o `wood` (decisão Q1): o `wood` deixa de existir e a preferência salva como `wood` passa a valer como `brick`. Os outros estilos (jelly, neon, crystal, pixel e gold) ficam como estão por ora.
+Novo estilo de peça, `brick`, que é o único estilo do jogo (decisão Q1). Saem `wood`, `jelly`, `neon`, `crystal`, `pixel` e `gold`, junto com a venda de estilos de peça na loja, os campos `blockStyle` do perfil e do balanceamento, o tipo `BlockStyleId` e os estilos de peça que os baús podem sortear.
 
 Camadas, de baixo para cima:
 
@@ -65,7 +70,7 @@ Camadas, de baixo para cima:
 3. Bisel: linha clara de ~1,5 px em cima e à esquerda, linha escura embaixo e à direita, dentro da forma.
 4. Pinos: um por célula. Elipse de sombra, lateral do cilindro e topo com gradiente radial e brilho especular.
 
-O símbolo do modo daltônico continua sendo desenhado como hoje quando a opção está ligada; a posição final no pino fica para a revisão de acessibilidade.
+O símbolo do modo daltônico continua sendo desenhado como hoje quando a opção está ligada (agora desligada por padrão); a posição final no pino fica para a revisão de acessibilidade.
 
 Implementação: corpo e pino pré-renderizados no atlas por cor e por tamanho de célula; a forma conectada usa `traceConnectedPath` e `fillConnectedCells`, que já existem; o bisel usa `strokeConnectedCells`; os pinos são um `drawImage` por célula.
 
@@ -87,7 +92,7 @@ Cada cor passa a ter quatro tons (light, fill, dark e rim), com mais saturação
 
 ### 4.5 Gelo que oculta a cor (R-08)
 
-Decisão Q2: o gelo esconde a cor real da peça de propósito. A peça congelada tem sempre a mesma aparência, qualquer que seja a cor:
+Decisão Q2: o gelo esconde a cor real da peça de propósito. Hoje a cor aparece por baixo da camada azul; no novo visual a peça congelada tem sempre a mesma aparência, qualquer que seja a cor:
 
 - Corpo azul-claro translúcido e fosco, com cristais e rachaduras finas e pinos foscos.
 - Selo branco arredondado com o número restante no centro.
@@ -112,16 +117,16 @@ Cada padrão é uma função `(w, h, rng, variação) → walls` com: modo de si
 
 Regras de validade (contrato com o gerador):
 
-- Nunca em célula adjacente à boca de uma porta (ME-01).
+- As portas se adaptam às paredes: `placeGates` não usa bocas sobre paredes. O padrão precisa deixar bocas livres suficientes em cada lado (uma porta por cor, de 1 a 4 células).
 - As células livres continuam conexas (sem ilhas fechadas).
 - Espaço suficiente para as formas escolhidas.
-- Densidade dentro do limite do mundo e compatível com o alvo de preenchimento do gerador v4.
+- Densidade dentro do limite do mundo e compatível com o alvo de preenchimento do gerador v4 (calculado sobre as células livres).
 
 Seleção: por mundo (peso por padrão), por faixa de fase e por semente (determinística). Poucos padrões e mais simples nas fases iniciais; mais variedade e complexidade adiante. O padrão usado vai para o log de teste.
 
-Impacto (decisão Q3): vale para todas as fases. Versionar (`genVersion`), regenerar `public/levels/*.json`, ajustar os testes (`prebuilt-levels`, `generator-v4*`, `tactics-report`) e zerar progresso e estrelas, com uma migração de armazenamento por versão para que dados antigos não quebrem o app.
+Impacto (decisão Q3): vale para todas as fases. Versionar (`genVersion`), regenerar `public/levels/*.json`, ajustar os testes (`prebuilt-levels`, `generator-v4*`, `tactics-report`) e zerar progresso, com migração de armazenamento por versão. O reset zera progresso e estrelas, mundos liberados, diário (dias feitos, sequência e última data) e sequência de vitórias; mantém moedas, poderes, coleção, baús e configurações.
 
-Validação: fuzz de solubilidade (como no doc 04), testes de propriedade (sem parede na boca da porta, conectividade, simetria quando declarada), relatório de distribuição de padrões por mundo e uma tela de pré-visualização.
+Validação: fuzz de solubilidade (como no doc 04), testes de propriedade (bocas livres suficientes, conectividade, simetria quando declarada), relatório de distribuição de padrões por mundo e uma tela de pré-visualização.
 
 ## 6. Fases de implementação
 
@@ -129,12 +134,12 @@ Tamanho: P (pequeno), M (médio), G (grande). Cada fase em uma branch e um PR pr
 
 | Fase | Tam. | Entrega | Pronto quando |
 |---|---|---|---|
-| F0 Descoberta e linha de base | P | Ler o final de `drawPolyomino`, `dense.ts` e `generator.ts` (uso de paredes). Capturas "antes" no iPad (820×1180 em retrato e 1180×820 em paisagem). Medir tempo de quadro no iPad. Criar tela de galeria (debug) com todas as peças e estados lado a lado | Linha de base registrada |
+| F0 Descoberta e linha de base | P | Leitura do código (feita). Galeria de debug em `?gallery=1`: tabuleiro de teste com as 9 cores, formas, setas, gelo, colunas de paredes e portas, seletor dos 10 mundos e modo estresse com FPS e CPU por quadro (feita). Capturas "antes" no iPad, em retrato e paisagem, da galeria e de uma fase com gelo, setas e paredes, com `?debug=1` para ver FPS (pendente, com o Arthur) | Capturas e números da linha de base registrados neste doc |
 | F1 Tokens de tema e paleta | M | `WorldDef` ampliado; nova `BLOCK_COLORS` com 4 tons; paleta clara e saturada dos 10 mundos para aprovação; tokens de interface | Galeria mostra as 9 cores e os 10 mundos; paleta aprovada |
-| F2 Peça tijolinho | G | Estilo `brick` (corpo, bisel, pinos, sombra sem `shadowBlur`); atlas novo; `wood` removido e preferência migrada; GDD §1 atualizado | AC-VIS-01 e AC-VIS-05 |
+| F2 Peça tijolinho | G | Estilo `brick` (corpo, bisel, pinos, sombra sem `shadowBlur`); atlas novo. Remoções: estilos antigos no `Renderer`, `BLOCK_STYLES` e os cartões de peças na loja, `blockStyle` no perfil e em `balance.json`, tipo `BlockStyleId`, estilos de peça nos baús. Salvamento passa para o esquema 3 (remove `blockStyle`, sem zerar progresso). `colorblind` passa a vir desligado. GDD §1 atualizado | AC-VIS-01 e AC-VIS-05 |
 | F3 Cenário | M | Fundo com degradê e blocos desfocados; moldura com cantos e encaixes; piso por mundo; pedra encaixada; portas com seta | AC-VIS-02 e AC-VIS-04 |
 | F4 Gelo que oculta a cor | M | Aparência única de gelo, selo numérico, rachaduras que crescem, estilhaços que revelam a cor; tampa de gelo nas portas; aparência distinta do Caixote | AC-VIS-03 |
-| F5 Padrões de obstáculos | G | Catálogo, seleção por mundo e faixa, validações, novo `genVersion`, fases regeneradas, reset de progresso, testes e fuzz, pré-visualização | AC-VIS-07 |
+| F5 Padrões de obstáculos | G | Catálogo, seleção por mundo e faixa, validações, novo `genVersion`, fases regeneradas, salvamento no esquema 4 com o reset descrito na seção 5, testes e fuzz, pré-visualização. Ler `generator.ts` (níveis 1–2) | AC-VIS-07 |
 | F6 Polimento e desempenho | P | Ajustes finos, teste no iPad, capturas "depois", atualização dos docs 02 (§1 e §6.3) e 05 (§6) | Todos os AC-VIS aprovados |
 
 Ordem: F0 → F1 → F2 → F3 → F4 → F6. A F5 depende só da F0 e pode correr em paralelo, mas só entra no jogo quando as fases forem regeneradas.
@@ -147,9 +152,9 @@ Ordem: F0 → F1 → F2 → F3 → F4 → F6. A F5 depende só da F0 e pode corr
 | AC-VIS-02 | Os 10 mundos têm fundo, piso, moldura e parede coerentes; o Mundo 1 é roxo-azulado | Galeria + revisão do Arthur |
 | AC-VIS-03 | A peça congelada tem a mesma aparência em todas as cores (a cor não vaza); o número é legível; ao derreter a cor é revelada com animação | Galeria + captura |
 | AC-VIS-04 | Seta e cor da porta visíveis; porta de gelo esconde a cor até abrir | Captura |
-| AC-VIS-05 | Tempo médio de quadro dentro de 12 ms, sem queda de FPS durante o arrasto, no iPad | Painel de depuração |
+| AC-VIS-05 | Tempo médio de quadro dentro de 12 ms, sem queda de FPS durante o arrasto, no iPad (modo estresse da galeria e `?debug=1`) | Galeria + painel de depuração |
 | AC-VIS-06 | Movimento reduzido elimina tremor, flashes e estilhaços (usa fade) | Inspeção |
-| AC-VIS-07 | 100% das fases amostradas solúveis; zero paredes na boca de porta; simetria conforme declarada | Fuzz + testes de propriedade |
+| AC-VIS-07 | 100% das fases amostradas solúveis; bocas livres suficientes; simetria conforme declarada | Fuzz + testes de propriedade |
 | AC-VIS-08 | Nenhuma requisição externa (fontes, imagens) | Aba de rede |
 | AC-VIS-09 | Capturas "antes" e "depois" aprovadas pelo Arthur em cada fase | Revisão manual |
 
@@ -157,11 +162,12 @@ Ordem: F0 → F1 → F2 → F3 → F4 → F6. A F5 depende só da F0 e pode corr
 
 | Risco | Mitigação |
 |---|---|
-| Desempenho no iPad (gradientes, sombras e pinos redesenhados a cada quadro) | Atlas pré-renderizado, sombra por cópia deslocada, fundo estático, medir na F0 e na F2 |
+| Desempenho no iPad (gradientes, sombras e pinos redesenhados a cada quadro) | Atlas pré-renderizado, sombra por cópia deslocada, fundo estático, medir na F0 e na F2 com o modo estresse |
 | Legibilidade: pino, bisel e gelo na mesma peça | Galeria na F0/F1 e revisão antes de fechar a F4 |
 | Peça comum parecida com peça congelada (cores claras de azul e ciano) | Cores de peça longe do azul-claro do gelo; o gelo tem textura, rachaduras e selo numérico |
 | Gelo e Caixote (ME-05) passam a esconder a cor; podem parecer a mesma coisa | Aparências bem distintas (gelo translúcido azul-claro; caixote opaco); definir na F4 |
 | Regenerar todas as fases zera progresso e estrelas | Aceito (Q3); migração por versão de armazenamento para não quebrar dados antigos |
+| Remover os estilos de peça faz perder moedas já gastas neles | Aceito: o reset da F5 já recomeça o progresso |
 | Copiar demais da referência | Usar só como direção de estilo; arte, ícones, fonte e textos originais |
 | Escopo grande | PRs por fase |
 
@@ -169,18 +175,17 @@ Ordem: F0 → F1 → F2 → F3 → F4 → F6. A F5 depende só da F0 e pode corr
 
 | ID | Decisão |
 |---|---|
-| Q1 | O estilo `brick` substitui o `wood`. A fantasia do GDD §1 passa a ser brinquedo de blocos. O símbolo do modo daltônico fica para a revisão de acessibilidade |
+| Q1 | O `brick` é o único estilo de peça; os outros 6 (incluindo o `wood`) saem, com a venda na loja. A fantasia do GDD §1 passa a ser brinquedo de blocos |
 | Q2 | O gelo oculta de propósito a cor real da peça |
-| Q3 | Os padrões de obstáculos valem para todas as fases; regenerar tudo e zerar progresso e estrelas |
+| Q3 | Os padrões de obstáculos valem para todas as fases; regenerar tudo e zerar progresso e estrelas. O reset mantém moedas, poderes, coleção, baús e configurações |
 | Q4 | Poderes ficam fora desta rodada (item Poderes do To-do) |
 | Q5 | Título, HUD e engrenagem ficam fora desta rodada |
-| Q6 | O iPad é o alvo (retrato e paisagem) |
+| Q6 | O iPad é o alvo (retrato e paisagem); o modelo não importa, o aparelho é moderno e o jogo não é pesado |
 | Q7 | A paleta de cada Mundo é proposta na F1 para aprovação |
 | Q8 | Pode embarcar uma fonte arredondada OFL, local, em woff2 |
-| Extra | Acessibilidade (daltonismo e outras formas) fica para depois do novo visual |
+| Extra | Acessibilidade (daltonismo e outras formas) fica para depois do novo visual; o modo daltonico passa a vir desligado por padrão |
 
 Pendências:
 
 - Caixote (ME-05) e gelo agora escondem a cor: confirmar que o Caixote continua como mecânica e como ele se distingue visualmente do gelo (F4).
-- Destino dos outros 5 estilos de peça (jelly, neon, crystal, pixel, gold): ficam como estão por ora.
-- Modelo de iPad usado para medir o desempenho.
+- Capturas "antes" no iPad (F0).
