@@ -179,8 +179,30 @@ function consolidate(
   return { ...first, toX, toY, exits };
 }
 
-/** Default hint for the game: the search-based findHint, folded into one move per piece. */
+/** Different hints in a row, with no piece leaving the board, before the search is considered stuck. */
+const STALL_DRAGS = 6;
+const progress = new WeakMap<object, { nAlive: number; hash: number; since: number }>();
+
+function isStalled(s: State): boolean {
+  const h = hashState(s);
+  const t = progress.get(s.lv);
+  if (!t || t.nAlive !== s.nAlive) {
+    progress.set(s.lv, { nAlive: s.nAlive, hash: h, since: 0 });
+    return false;
+  }
+  if (t.hash !== h) {
+    t.hash = h;
+    t.since++;
+  }
+  return t.since >= STALL_DRAGS;
+}
+
+/**
+ * Default hint for the game, one move per piece. It uses the search-based findHint, which is short and efficient on
+ * open boards. When STALL_DRAGS drags in a row bring no exit (very full boards), it follows the generator solution
+ * until the next piece leaves, then goes back to findHint.
+ */
 export function consolidatedHint(s: State, avoid?: Set<number>): HintSuggestion | null {
-  const fn: HintFn = (st, av) => findHint(st, undefined, av);
+  const fn: HintFn = isStalled(s) ? planHint : (st, av) => findHint(st, undefined, av);
   return consolidate(s, avoid, fn(s, avoid), fn);
 }
