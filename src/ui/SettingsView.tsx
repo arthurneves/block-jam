@@ -9,6 +9,13 @@ import {
   type PlayerSettings,
   type SaveProfile,
 } from '../store/save';
+import {
+  clearSessions,
+  downloadSessions,
+  isTestMode,
+  loadSessions,
+  setTestMode,
+} from '../store/testlog';
 
 import { PWAInstallCard } from './PWAInstallBanner';
 
@@ -32,6 +39,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [persisted, setPersisted] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [testOn, setTestOn] = useState(isTestMode);
+  const [testCount, setTestCount] = useState(() => loadSessions().length);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -170,6 +179,55 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               {statusMsg}
             </div>
           )}
+        </div>
+
+        <div className="rounded-3xl bg-white/6 border border-white/12 divide-y divide-white/10">
+          <ToggleRow
+            label="Modo de teste"
+            value={testOn}
+            onChange={(v) => {
+              setTestMode(v);
+              setTestOn(v);
+              setTestCount(loadSessions().length);
+            }}
+          />
+          <div className="px-4 py-3.5 space-y-3">
+            <div className="text-xs text-white/70">
+              Registra movimentos, tempos, dicas e poderes de cada fase e pede uma nota de dificuldade ao vencer. A
+              mudança vale a partir da próxima fase aberta.
+            </div>
+            <div className="text-xs text-white/70 flex justify-between">
+              <span>Sessões registradas:</span>
+              <strong className="text-amber-300">{testCount}</strong>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={testCount === 0}
+                onClick={() => {
+                  downloadSessions();
+                  setStatusMsg('Log de teste exportado!');
+                }}
+                className="min-h-12 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-40"
+              >
+                <Download className="w-4 h-4" />
+                <span>Exportar log (JSON)</span>
+              </button>
+              <button
+                type="button"
+                disabled={testCount === 0}
+                onClick={() => {
+                  clearSessions();
+                  setTestCount(0);
+                  setStatusMsg('Log de teste limpo.');
+                }}
+                className="min-h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-200 font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-40"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Limpar log</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <PWAInstallCard />
