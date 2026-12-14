@@ -1,0 +1,2401 @@
+{
+ "app": "block-jam-testlog",
+ "exportedAt": "2026-12-14T03:53:54.137Z",
+ "sessions": [
+  {
+   "id": "mxmqeoai-gn531",
+   "startedAt": "2026-12-14T03:47:17.754Z",
+   "levelIndex": 77,
+   "seed": 20261211,
+   "mode": "aventura",
+   "genVersion": 7,
+   "board": {
+    "w": 9,
+    "h": 7,
+    "blocks": 20,
+    "fill": 0.82
+   },
+   "result": "won",
+   "moves": 98,
+   "par": 28,
+   "undos": 0,
+   "restarts": 0,
+   "hints": 96,
+   "powers": 0,
+   "firstExitMs": 12798,
+   "activeMs": 225879,
+   "totalMs": 225879,
+   "events": [
+    {
+     "t": 2265,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 3118,
+     "type": "move",
+     "moveNo": 1,
+     "piece": 17,
+     "color": 5,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 3951,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 4824,
+     "type": "move",
+     "moveNo": 2,
+     "piece": 14,
+     "color": 6,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 6014,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 7021,
+     "type": "move",
+     "moveNo": 3,
+     "piece": 0,
+     "color": 1,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 8051,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 9097,
+     "type": "move",
+     "moveNo": 4,
+     "piece": 6,
+     "color": 3,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 9907,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 11144,
+     "type": "move",
+     "moveNo": 5,
+     "piece": 3,
+     "color": 1,
+     "dx": 0,
+     "dy": 2,
+     "steps": 2
+    },
+    {
+     "t": 11936,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 12798,
+     "type": "exit",
+     "exits": 1
+    },
+    {
+     "t": 12798,
+     "type": "move",
+     "moveNo": 6,
+     "piece": 8,
+     "color": 4,
+     "dx": 2,
+     "dy": 0,
+     "steps": 2
+    },
+    {
+     "t": 13760,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 14864,
+     "type": "move",
+     "moveNo": 7,
+     "piece": 11,
+     "color": 6,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 15821,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 16786,
+     "type": "move",
+     "moveNo": 8,
+     "piece": 13,
+     "color": 4,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 17941,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 18946,
+     "type": "move",
+     "moveNo": 9,
+     "piece": 19,
+     "color": 0,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 19770,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 20636,
+     "type": "exit",
+     "exits": 2
+    },
+    {
+     "t": 20636,
+     "type": "move",
+     "moveNo": 10,
+     "piece": 5,
+     "color": 5,
+     "dx": 0,
+     "dy": 3,
+     "steps": 3
+    },
+    {
+     "t": 22188,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 23283,
+     "type": "move",
+     "moveNo": 11,
+     "piece": 11,
+     "color": 6,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 24255,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 25214,
+     "type": "move",
+     "moveNo": 12,
+     "piece": 13,
+     "color": 4,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 26238,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 27490,
+     "type": "move",
+     "moveNo": 13,
+     "piece": 19,
+     "color": 0,
+     "dx": -1,
+     "dy": 1,
+     "steps": 2
+    },
+    {
+     "t": 28611,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 29835,
+     "type": "move",
+     "moveNo": 14,
+     "piece": 12,
+     "color": 6,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 31043,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 32211,
+     "type": "move",
+     "moveNo": 15,
+     "piece": 11,
+     "color": 6,
+     "dx": 1,
+     "dy": 1,
+     "steps": 2
+    },
+    {
+     "t": 33382,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 34519,
+     "type": "move",
+     "moveNo": 16,
+     "piece": 7,
+     "color": 7,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 35718,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 36625,
+     "type": "move",
+     "moveNo": 17,
+     "piece": 4,
+     "color": 0,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 38798,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 40051,
+     "type": "move",
+     "moveNo": 18,
+     "piece": 1,
+     "color": 7,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 41225,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 42444,
+     "type": "move",
+     "moveNo": 19,
+     "piece": 2,
+     "color": 5,
+     "dx": -3,
+     "dy": 0,
+     "steps": 3
+    },
+    {
+     "t": 43418,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 44574,
+     "type": "move",
+     "moveNo": 20,
+     "piece": 12,
+     "color": 6,
+     "dx": -2,
+     "dy": -1,
+     "steps": 3
+    },
+    {
+     "t": 45376,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 46533,
+     "type": "move",
+     "moveNo": 21,
+     "piece": 18,
+     "color": 2,
+     "dx": 2,
+     "dy": 0,
+     "steps": 2
+    },
+    {
+     "t": 47308,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 48572,
+     "type": "move",
+     "moveNo": 22,
+     "piece": 12,
+     "color": 6,
+     "dx": 1,
+     "dy": 1,
+     "steps": 2
+    },
+    {
+     "t": 49351,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 50495,
+     "type": "move",
+     "moveNo": 23,
+     "piece": 2,
+     "color": 5,
+     "dx": 6,
+     "dy": 0,
+     "steps": 6
+    },
+    {
+     "t": 51650,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 52728,
+     "type": "exit",
+     "exits": 3
+    },
+    {
+     "t": 52728,
+     "type": "move",
+     "moveNo": 24,
+     "piece": 12,
+     "color": 6,
+     "dx": -4,
+     "dy": -1,
+     "steps": 5
+    },
+    {
+     "t": 54317,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 55378,
+     "type": "move",
+     "moveNo": 25,
+     "piece": 2,
+     "color": 5,
+     "dx": -6,
+     "dy": 0,
+     "steps": 6
+    },
+    {
+     "t": 56383,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 57515,
+     "type": "move",
+     "moveNo": 26,
+     "piece": 9,
+     "color": 1,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 58737,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 60511,
+     "type": "move",
+     "moveNo": 27,
+     "piece": 4,
+     "color": 0,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 61702,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 62664,
+     "type": "move",
+     "moveNo": 28,
+     "piece": 1,
+     "color": 7,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 63650,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 64777,
+     "type": "move",
+     "moveNo": 29,
+     "piece": 2,
+     "color": 5,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 66048,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 67356,
+     "type": "move",
+     "moveNo": 30,
+     "piece": 3,
+     "color": 1,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 68277,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 69170,
+     "type": "move",
+     "moveNo": 31,
+     "piece": 6,
+     "color": 3,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 70207,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 71308,
+     "type": "move",
+     "moveNo": 32,
+     "piece": 18,
+     "color": 2,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 72438,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 73243,
+     "type": "move",
+     "moveNo": 33,
+     "piece": 3,
+     "color": 1,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 74300,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 76502,
+     "type": "move",
+     "moveNo": 34,
+     "piece": 6,
+     "color": 3,
+     "dx": 0,
+     "dy": -3,
+     "steps": 3
+    },
+    {
+     "t": 77399,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 78693,
+     "type": "move",
+     "moveNo": 35,
+     "piece": 3,
+     "color": 1,
+     "dx": -1,
+     "dy": -1,
+     "steps": 2
+    },
+    {
+     "t": 79747,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 81023,
+     "type": "move",
+     "moveNo": 36,
+     "piece": 6,
+     "color": 3,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 82153,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 83216,
+     "type": "move",
+     "moveNo": 37,
+     "piece": 17,
+     "color": 5,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 84416,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 86063,
+     "type": "move",
+     "moveNo": 38,
+     "piece": 18,
+     "color": 2,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 86985,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 88131,
+     "type": "move",
+     "moveNo": 39,
+     "piece": 3,
+     "color": 1,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 89133,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 90077,
+     "type": "move",
+     "moveNo": 40,
+     "piece": 6,
+     "color": 3,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 91062,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 92145,
+     "type": "move",
+     "moveNo": 41,
+     "piece": 18,
+     "color": 2,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 93212,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 94430,
+     "type": "move",
+     "moveNo": 42,
+     "piece": 2,
+     "color": 5,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 95781,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 97733,
+     "type": "move",
+     "moveNo": 43,
+     "piece": 1,
+     "color": 7,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 98971,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 99939,
+     "type": "move",
+     "moveNo": 44,
+     "piece": 4,
+     "color": 0,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 100921,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 101891,
+     "type": "move",
+     "moveNo": 45,
+     "piece": 9,
+     "color": 1,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 102721,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 103552,
+     "type": "move",
+     "moveNo": 46,
+     "piece": 3,
+     "color": 1,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 104430,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 105373,
+     "type": "move",
+     "moveNo": 47,
+     "piece": 6,
+     "color": 3,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 106246,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 107572,
+     "type": "move",
+     "moveNo": 48,
+     "piece": 17,
+     "color": 5,
+     "dx": 0,
+     "dy": -2,
+     "steps": 2
+    },
+    {
+     "t": 108334,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 109788,
+     "type": "move",
+     "moveNo": 49,
+     "piece": 14,
+     "color": 6,
+     "dx": 1,
+     "dy": -2,
+     "steps": 3
+    },
+    {
+     "t": 110658,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 112044,
+     "type": "exit",
+     "exits": 4
+    },
+    {
+     "t": 112044,
+     "type": "move",
+     "moveNo": 50,
+     "piece": 18,
+     "color": 2,
+     "dx": 3,
+     "dy": 0,
+     "steps": 5
+    },
+    {
+     "t": 113532,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 115182,
+     "type": "move",
+     "moveNo": 51,
+     "piece": 0,
+     "color": 1,
+     "dx": 0,
+     "dy": -2,
+     "steps": 2
+    },
+    {
+     "t": 115848,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 117466,
+     "type": "move",
+     "moveNo": 52,
+     "piece": 15,
+     "color": 3,
+     "dx": 3,
+     "dy": -1,
+     "steps": 4
+    },
+    {
+     "t": 118383,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 119782,
+     "type": "move",
+     "moveNo": 53,
+     "piece": 13,
+     "color": 4,
+     "dx": 3,
+     "dy": -1,
+     "steps": 4
+    },
+    {
+     "t": 120768,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 122068,
+     "type": "exit",
+     "exits": 5
+    },
+    {
+     "t": 122068,
+     "type": "move",
+     "moveNo": 54,
+     "piece": 19,
+     "color": 0,
+     "dx": 7,
+     "dy": 0,
+     "steps": 7
+    },
+    {
+     "t": 123299,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 124860,
+     "type": "move",
+     "moveNo": 55,
+     "piece": 13,
+     "color": 4,
+     "dx": 2,
+     "dy": 1,
+     "steps": 3
+    },
+    {
+     "t": 125506,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 127072,
+     "type": "exit",
+     "exits": 6
+    },
+    {
+     "t": 127072,
+     "type": "move",
+     "moveNo": 56,
+     "piece": 0,
+     "color": 1,
+     "dx": -6,
+     "dy": 2,
+     "steps": 8
+    },
+    {
+     "t": 128189,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 129328,
+     "type": "move",
+     "moveNo": 57,
+     "piece": 11,
+     "color": 6,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 130137,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 131209,
+     "type": "move",
+     "moveNo": 58,
+     "piece": 14,
+     "color": 6,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 131934,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 133810,
+     "type": "exit",
+     "exits": 7
+    },
+    {
+     "t": 133810,
+     "type": "move",
+     "moveNo": 59,
+     "piece": 10,
+     "color": 2,
+     "dx": 5,
+     "dy": -1,
+     "steps": 14
+    },
+    {
+     "t": 134963,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 136443,
+     "type": "move",
+     "moveNo": 60,
+     "piece": 11,
+     "color": 6,
+     "dx": 3,
+     "dy": 1,
+     "steps": 4
+    },
+    {
+     "t": 137359,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 138674,
+     "type": "move",
+     "moveNo": 61,
+     "piece": 7,
+     "color": 7,
+     "dx": -1,
+     "dy": 2,
+     "steps": 3
+    },
+    {
+     "t": 139555,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 140812,
+     "type": "move",
+     "moveNo": 62,
+     "piece": 4,
+     "color": 0,
+     "dx": -1,
+     "dy": 2,
+     "steps": 3
+    },
+    {
+     "t": 141593,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 142585,
+     "type": "move",
+     "moveNo": 63,
+     "piece": 4,
+     "color": 0,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 143402,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 144308,
+     "type": "move",
+     "moveNo": 64,
+     "piece": 7,
+     "color": 7,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 146660,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 147939,
+     "type": "exit",
+     "exits": 8
+    },
+    {
+     "t": 147939,
+     "type": "move",
+     "moveNo": 65,
+     "piece": 9,
+     "color": 1,
+     "dx": -2,
+     "dy": 4,
+     "steps": 6
+    },
+    {
+     "t": 149962,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 151508,
+     "type": "move",
+     "moveNo": 66,
+     "piece": 4,
+     "color": 0,
+     "dx": 1,
+     "dy": -1,
+     "steps": 2
+    },
+    {
+     "t": 153185,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 154140,
+     "type": "move",
+     "moveNo": 67,
+     "piece": 7,
+     "color": 7,
+     "dx": 1,
+     "dy": -1,
+     "steps": 2
+    },
+    {
+     "t": 155620,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 156831,
+     "type": "move",
+     "moveNo": 68,
+     "piece": 11,
+     "color": 6,
+     "dx": -3,
+     "dy": -1,
+     "steps": 4
+    },
+    {
+     "t": 158604,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 159503,
+     "type": "move",
+     "moveNo": 69,
+     "piece": 11,
+     "color": 6,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 160974,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 162243,
+     "type": "move",
+     "moveNo": 70,
+     "piece": 13,
+     "color": 4,
+     "dx": -7,
+     "dy": 0,
+     "steps": 7
+    },
+    {
+     "t": 163464,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 164558,
+     "type": "move",
+     "moveNo": 71,
+     "piece": 14,
+     "color": 6,
+     "dx": -1,
+     "dy": 1,
+     "steps": 2
+    },
+    {
+     "t": 165417,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 166549,
+     "type": "move",
+     "moveNo": 72,
+     "piece": 15,
+     "color": 3,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 167505,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 168494,
+     "type": "move",
+     "moveNo": 73,
+     "piece": 17,
+     "color": 5,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 169164,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 171091,
+     "type": "exit",
+     "exits": 9
+    },
+    {
+     "t": 171091,
+     "type": "move",
+     "moveNo": 74,
+     "piece": 13,
+     "color": 4,
+     "dx": 7,
+     "dy": -5,
+     "steps": 12
+    },
+    {
+     "t": 172495,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 173542,
+     "type": "move",
+     "moveNo": 75,
+     "piece": 11,
+     "color": 6,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 174313,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 175710,
+     "type": "move",
+     "moveNo": 76,
+     "piece": 14,
+     "color": 6,
+     "dx": 1,
+     "dy": 2,
+     "steps": 3
+    },
+    {
+     "t": 176822,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 177901,
+     "type": "move",
+     "moveNo": 77,
+     "piece": 16,
+     "color": 4,
+     "dx": 1,
+     "dy": 1,
+     "steps": 2
+    },
+    {
+     "t": 178648,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 180348,
+     "type": "exit",
+     "exits": 10
+    },
+    {
+     "t": 180348,
+     "type": "move",
+     "moveNo": 78,
+     "piece": 17,
+     "color": 5,
+     "dx": -6,
+     "dy": 5,
+     "steps": 11
+    },
+    {
+     "t": 181420,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 182733,
+     "type": "exit",
+     "exits": 11
+    },
+    {
+     "t": 182733,
+     "type": "move",
+     "moveNo": 79,
+     "piece": 16,
+     "color": 4,
+     "dx": 3,
+     "dy": -5,
+     "steps": 8
+    },
+    {
+     "t": 183769,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 184815,
+     "type": "move",
+     "moveNo": 80,
+     "piece": 3,
+     "color": 1,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 185548,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 186683,
+     "type": "move",
+     "moveNo": 81,
+     "piece": 6,
+     "color": 3,
+     "dx": 0,
+     "dy": 1,
+     "steps": 1
+    },
+    {
+     "t": 187462,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 190422,
+     "type": "exit",
+     "exits": 12
+    },
+    {
+     "t": 190422,
+     "type": "move",
+     "moveNo": 82,
+     "piece": 2,
+     "color": 5,
+     "dx": 0,
+     "dy": 5,
+     "steps": 19
+    },
+    {
+     "t": 191738,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 193608,
+     "type": "exit",
+     "exits": 13
+    },
+    {
+     "t": 193608,
+     "type": "move",
+     "moveNo": 83,
+     "piece": 11,
+     "color": 6,
+     "dx": -1,
+     "dy": -6,
+     "steps": 19
+    },
+    {
+     "t": 194774,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 196107,
+     "type": "move",
+     "moveNo": 84,
+     "piece": 6,
+     "color": 3,
+     "dx": 2,
+     "dy": 0,
+     "steps": 2
+    },
+    {
+     "t": 196723,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 197920,
+     "type": "move",
+     "moveNo": 85,
+     "piece": 14,
+     "color": 6,
+     "dx": 1,
+     "dy": -1,
+     "steps": 2
+    },
+    {
+     "t": 198806,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 199980,
+     "type": "exit",
+     "exits": 14
+    },
+    {
+     "t": 199980,
+     "type": "move",
+     "moveNo": 86,
+     "piece": 3,
+     "color": 1,
+     "dx": -3,
+     "dy": 4,
+     "steps": 11
+    },
+    {
+     "t": 201307,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 202550,
+     "type": "move",
+     "moveNo": 87,
+     "piece": 1,
+     "color": 7,
+     "dx": 1,
+     "dy": -1,
+     "steps": 2
+    },
+    {
+     "t": 203352,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 205179,
+     "type": "move",
+     "moveNo": 88,
+     "piece": 7,
+     "color": 7,
+     "dx": 5,
+     "dy": -3,
+     "steps": 12
+    },
+    {
+     "t": 206151,
+     "type": "move",
+     "moveNo": 89,
+     "piece": 7,
+     "color": 7,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 206938,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 208487,
+     "type": "exit",
+     "exits": 15
+    },
+    {
+     "t": 208487,
+     "type": "move",
+     "moveNo": 90,
+     "piece": 6,
+     "color": 3,
+     "dx": -7,
+     "dy": -1,
+     "steps": 14
+    },
+    {
+     "t": 209571,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 210589,
+     "type": "move",
+     "moveNo": 91,
+     "piece": 4,
+     "color": 0,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 211485,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 212541,
+     "type": "move",
+     "moveNo": 92,
+     "piece": 1,
+     "color": 7,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 213558,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 214892,
+     "type": "exit",
+     "exits": 16
+    },
+    {
+     "t": 214892,
+     "type": "move",
+     "moveNo": 93,
+     "piece": 14,
+     "color": 6,
+     "dx": -7,
+     "dy": -4,
+     "steps": 13
+    },
+    {
+     "t": 216004,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 217430,
+     "type": "exit",
+     "exits": 17
+    },
+    {
+     "t": 217430,
+     "type": "move",
+     "moveNo": 94,
+     "piece": 15,
+     "color": 3,
+     "dx": -7,
+     "dy": -5,
+     "steps": 12
+    },
+    {
+     "t": 218658,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 220049,
+     "type": "exit",
+     "exits": 18
+    },
+    {
+     "t": 220049,
+     "type": "move",
+     "moveNo": 95,
+     "piece": 1,
+     "color": 7,
+     "dx": 5,
+     "dy": 5,
+     "steps": 14
+    },
+    {
+     "t": 221090,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 222516,
+     "type": "exit",
+     "exits": 19
+    },
+    {
+     "t": 222516,
+     "type": "move",
+     "moveNo": 96,
+     "piece": 4,
+     "color": 0,
+     "dx": 5,
+     "dy": 4,
+     "steps": 13
+    },
+    {
+     "t": 223660,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 224911,
+     "type": "move",
+     "moveNo": 97,
+     "piece": 7,
+     "color": 7,
+     "dx": 2,
+     "dy": 5,
+     "steps": 7
+    },
+    {
+     "t": 225879,
+     "type": "exit",
+     "exits": 20
+    },
+    {
+     "t": 225879,
+     "type": "move",
+     "moveNo": 98
+    }
+   ],
+   "rating": 4,
+   "comment": "Finalizada 100% com dicas"
+  },
+  {
+   "id": "mxmqjt5s-00sad",
+   "startedAt": "2026-12-14T03:51:17.344Z",
+   "levelIndex": 78,
+   "seed": 20261211,
+   "mode": "aventura",
+   "genVersion": 7,
+   "board": null,
+   "result": "abandoned",
+   "moves": 0,
+   "par": 21,
+   "undos": 0,
+   "restarts": 0,
+   "hints": 0,
+   "powers": 0,
+   "firstExitMs": null,
+   "activeMs": 1520,
+   "totalMs": 29601,
+   "events": [
+    {
+     "t": 1520,
+     "type": "pause"
+    }
+   ],
+   "rating": null,
+   "comment": ""
+  },
+  {
+   "id": "mxmqkn4d-5qocz",
+   "startedAt": "2026-12-14T03:51:56.173Z",
+   "levelIndex": 85,
+   "seed": 20261211,
+   "mode": "aventura",
+   "genVersion": 7,
+   "board": {
+    "w": 10,
+    "h": 8,
+    "blocks": 20,
+    "fill": 0.66
+   },
+   "result": "won",
+   "moves": 43,
+   "par": 28,
+   "undos": 0,
+   "restarts": 0,
+   "hints": 40,
+   "powers": 0,
+   "firstExitMs": 2282,
+   "activeMs": 99106,
+   "totalMs": 99106,
+   "events": [
+    {
+     "t": 1254,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 2282,
+     "type": "exit",
+     "exits": 1
+    },
+    {
+     "t": 2282,
+     "type": "move",
+     "moveNo": 1,
+     "piece": 18,
+     "color": 8,
+     "dx": -4,
+     "dy": -3,
+     "steps": 7
+    },
+    {
+     "t": 3557,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 3934,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 5130,
+     "type": "move",
+     "moveNo": 2,
+     "piece": 14,
+     "color": 7,
+     "dx": -1,
+     "dy": 2,
+     "steps": 3
+    },
+    {
+     "t": 5887,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 7876,
+     "type": "move",
+     "moveNo": 3,
+     "piece": 15,
+     "color": 5,
+     "dx": 3,
+     "dy": 1,
+     "steps": 4
+    },
+    {
+     "t": 9062,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 10689,
+     "type": "exit",
+     "exits": 2
+    },
+    {
+     "t": 10689,
+     "type": "move",
+     "moveNo": 4,
+     "piece": 13,
+     "color": 1,
+     "dx": 6,
+     "dy": -2,
+     "steps": 12
+    },
+    {
+     "t": 12194,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 13494,
+     "type": "move",
+     "moveNo": 5,
+     "piece": 6,
+     "color": 0,
+     "dx": 0,
+     "dy": 2,
+     "steps": 2
+    },
+    {
+     "t": 14248,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 15692,
+     "type": "move",
+     "moveNo": 6,
+     "piece": 15,
+     "color": 5,
+     "dx": -3,
+     "dy": -1,
+     "steps": 6
+    },
+    {
+     "t": 16664,
+     "type": "move",
+     "moveNo": 7,
+     "piece": 15,
+     "color": 5,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 17860,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 19410,
+     "type": "move",
+     "moveNo": 8,
+     "piece": 6,
+     "color": 0,
+     "dx": -5,
+     "dy": -2,
+     "steps": 7
+    },
+    {
+     "t": 20060,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 21324,
+     "type": "move",
+     "moveNo": 9,
+     "piece": 17,
+     "color": 6,
+     "dx": 0,
+     "dy": -5,
+     "steps": 5
+    },
+    {
+     "t": 22156,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 23249,
+     "type": "exit",
+     "exits": 3
+    },
+    {
+     "t": 23249,
+     "type": "move",
+     "moveNo": 10,
+     "piece": 7,
+     "color": 2,
+     "dx": 2,
+     "dy": -6,
+     "steps": 8
+    },
+    {
+     "t": 24371,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 25646,
+     "type": "move",
+     "moveNo": 11,
+     "piece": 3,
+     "color": 6,
+     "dx": -1,
+     "dy": -1,
+     "steps": 2
+    },
+    {
+     "t": 26516,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 28103,
+     "type": "exit",
+     "exits": 4
+    },
+    {
+     "t": 28103,
+     "type": "move",
+     "moveNo": 12,
+     "piece": 9,
+     "color": 3,
+     "dx": -1,
+     "dy": 3,
+     "steps": 14
+    },
+    {
+     "t": 29648,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 32228,
+     "type": "move",
+     "moveNo": 13,
+     "piece": 3,
+     "color": 6,
+     "dx": 1,
+     "dy": -4,
+     "steps": 11
+    },
+    {
+     "t": 32990,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 34102,
+     "type": "move",
+     "moveNo": 14,
+     "piece": 4,
+     "color": 4,
+     "dx": -4,
+     "dy": 0,
+     "steps": 4
+    },
+    {
+     "t": 34906,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 36178,
+     "type": "move",
+     "moveNo": 15,
+     "piece": 17,
+     "color": 6,
+     "dx": 2,
+     "dy": 0,
+     "steps": 2
+    },
+    {
+     "t": 36878,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 38077,
+     "type": "exit",
+     "exits": 5
+    },
+    {
+     "t": 38077,
+     "type": "move",
+     "moveNo": 16,
+     "piece": 15,
+     "color": 5,
+     "dx": 5,
+     "dy": 5,
+     "steps": 10
+    },
+    {
+     "t": 39173,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 40508,
+     "type": "move",
+     "moveNo": 17,
+     "piece": 19,
+     "color": 4,
+     "dx": 1,
+     "dy": -2,
+     "steps": 3
+    },
+    {
+     "t": 41326,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 43022,
+     "type": "move",
+     "moveNo": 18,
+     "piece": 8,
+     "color": 3,
+     "dx": 2,
+     "dy": -2,
+     "steps": 4
+    },
+    {
+     "t": 44240,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 45650,
+     "type": "exit",
+     "exits": 6
+    },
+    {
+     "t": 45650,
+     "type": "move",
+     "moveNo": 19,
+     "piece": 16,
+     "color": 3,
+     "dx": 8,
+     "dy": 2,
+     "steps": 12
+    },
+    {
+     "t": 46745,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 47668,
+     "type": "move",
+     "moveNo": 20,
+     "piece": 19,
+     "color": 4,
+     "dx": 0,
+     "dy": -1,
+     "steps": 1
+    },
+    {
+     "t": 48530,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 49520,
+     "type": "exit",
+     "exits": 7
+    },
+    {
+     "t": 49520,
+     "type": "move",
+     "moveNo": 21,
+     "piece": 8,
+     "color": 3,
+     "dx": 5,
+     "dy": 4,
+     "steps": 9
+    },
+    {
+     "t": 50662,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 52266,
+     "type": "move",
+     "moveNo": 22,
+     "piece": 6,
+     "color": 0,
+     "dx": 3,
+     "dy": 3,
+     "steps": 6
+    },
+    {
+     "t": 53030,
+     "type": "move",
+     "moveNo": 23,
+     "piece": 6,
+     "color": 0,
+     "dx": -1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 53706,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 54991,
+     "type": "exit",
+     "exits": 8
+    },
+    {
+     "t": 54991,
+     "type": "move",
+     "moveNo": 24,
+     "piece": 2,
+     "color": 8,
+     "dx": 2,
+     "dy": -6,
+     "steps": 8
+    },
+    {
+     "t": 56103,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 58098,
+     "type": "move",
+     "moveNo": 25,
+     "piece": 12,
+     "color": 7,
+     "dx": 0,
+     "dy": -2,
+     "steps": 2
+    },
+    {
+     "t": 59046,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 60429,
+     "type": "exit",
+     "exits": 9
+    },
+    {
+     "t": 60429,
+     "type": "move",
+     "moveNo": 26,
+     "piece": 11,
+     "color": 0,
+     "dx": 3,
+     "dy": 2,
+     "steps": 5
+    },
+    {
+     "t": 61407,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 62342,
+     "type": "move",
+     "moveNo": 27,
+     "piece": 0,
+     "color": 1,
+     "dx": 2,
+     "dy": 0,
+     "steps": 2
+    },
+    {
+     "t": 63096,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 64165,
+     "type": "exit",
+     "exits": 10
+    },
+    {
+     "t": 64165,
+     "type": "move",
+     "moveNo": 28,
+     "piece": 12,
+     "color": 7,
+     "dx": -2,
+     "dy": 2,
+     "steps": 4
+    },
+    {
+     "t": 65041,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 66262,
+     "type": "move",
+     "moveNo": 29,
+     "piece": 0,
+     "color": 1,
+     "dx": 0,
+     "dy": -2,
+     "steps": 2
+    },
+    {
+     "t": 66985,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 67968,
+     "type": "exit",
+     "exits": 11
+    },
+    {
+     "t": 67968,
+     "type": "move",
+     "moveNo": 30,
+     "piece": 10,
+     "color": 4,
+     "dx": -4,
+     "dy": 0,
+     "steps": 4
+    },
+    {
+     "t": 69308,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 71105,
+     "type": "exit",
+     "exits": 12
+    },
+    {
+     "t": 71105,
+     "type": "move",
+     "moveNo": 31,
+     "piece": 6,
+     "color": 0,
+     "dx": -3,
+     "dy": 4,
+     "steps": 9
+    },
+    {
+     "t": 72240,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 73576,
+     "type": "move",
+     "moveNo": 32,
+     "piece": 14,
+     "color": 7,
+     "dx": -2,
+     "dy": 3,
+     "steps": 5
+    },
+    {
+     "t": 75320,
+     "type": "move",
+     "moveNo": 33,
+     "piece": 14,
+     "color": 7,
+     "dx": 0,
+     "dy": -2,
+     "steps": 6
+    },
+    {
+     "t": 77842,
+     "type": "exit",
+     "exits": 13
+    },
+    {
+     "t": 77842,
+     "type": "move",
+     "moveNo": 34,
+     "piece": 14,
+     "color": 7,
+     "dx": -5,
+     "dy": 2,
+     "steps": 9
+    },
+    {
+     "t": 78845,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 80072,
+     "type": "move",
+     "moveNo": 35,
+     "piece": 0,
+     "color": 1,
+     "dx": 1,
+     "dy": -1,
+     "steps": 2
+    },
+    {
+     "t": 80718,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 81530,
+     "type": "exit",
+     "exits": 14
+    },
+    {
+     "t": 81530,
+     "type": "move",
+     "moveNo": 36,
+     "piece": 4,
+     "color": 4,
+     "dx": -5,
+     "dy": 0,
+     "steps": 5
+    },
+    {
+     "t": 82686,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 84048,
+     "type": "exit",
+     "exits": 15
+    },
+    {
+     "t": 84048,
+     "type": "move",
+     "moveNo": 37,
+     "piece": 1,
+     "color": 5,
+     "dx": 9,
+     "dy": 3,
+     "steps": 12
+    },
+    {
+     "t": 84986,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 86986,
+     "type": "exit",
+     "exits": 16
+    },
+    {
+     "t": 86986,
+     "type": "move",
+     "moveNo": 38,
+     "piece": 3,
+     "color": 6,
+     "dx": -8,
+     "dy": 2,
+     "steps": 16
+    },
+    {
+     "t": 88334,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 89535,
+     "type": "exit",
+     "exits": 17
+    },
+    {
+     "t": 89535,
+     "type": "move",
+     "moveNo": 39,
+     "piece": 0,
+     "color": 1,
+     "dx": 5,
+     "dy": -1,
+     "steps": 6
+    },
+    {
+     "t": 90540,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 91657,
+     "type": "exit",
+     "exits": 18
+    },
+    {
+     "t": 91657,
+     "type": "move",
+     "moveNo": 40,
+     "piece": 19,
+     "color": 4,
+     "dx": -5,
+     "dy": 5,
+     "steps": 10
+    },
+    {
+     "t": 92741,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 95080,
+     "type": "move",
+     "moveNo": 41,
+     "piece": 5,
+     "color": 2,
+     "dx": 1,
+     "dy": 0,
+     "steps": 1
+    },
+    {
+     "t": 95902,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 97161,
+     "type": "exit",
+     "exits": 19
+    },
+    {
+     "t": 97161,
+     "type": "move",
+     "moveNo": 42,
+     "piece": 17,
+     "color": 6,
+     "dx": -7,
+     "dy": 3,
+     "steps": 12
+    },
+    {
+     "t": 98232,
+     "type": "hint",
+     "paid": false
+    },
+    {
+     "t": 99106,
+     "type": "exit",
+     "exits": 20
+    },
+    {
+     "t": 99106,
+     "type": "move",
+     "moveNo": 43,
+     "piece": 5,
+     "color": 2,
+     "dx": 6,
+     "dy": -2,
+     "steps": 8
+    }
+   ],
+   "rating": 4,
+   "comment": "Finalizado 100% com dicas"
+  },
+  {
+   "id": "mxmqn0og-bnv4i",
+   "startedAt": "2026-12-14T03:53:47.056Z",
+   "levelIndex": 86,
+   "seed": 20261211,
+   "mode": "aventura",
+   "genVersion": 7,
+   "board": null,
+   "result": "abandoned",
+   "moves": 0,
+   "par": 33,
+   "undos": 0,
+   "restarts": 0,
+   "hints": 0,
+   "powers": 0,
+   "firstExitMs": null,
+   "activeMs": 1568,
+   "totalMs": 2516,
+   "events": [
+    {
+     "t": 1568,
+     "type": "pause"
+    }
+   ],
+   "rating": null,
+   "comment": ""
+  }
+ ]
+}
