@@ -1,6 +1,6 @@
 # 11 — Plano visual: estilo "brinquedo 3D"
 
-Status: decisões fechadas em 14/12/2026 (seção 9). Fase 0 em andamento: a galeria de debug está pronta (`?gallery=1`); faltam as capturas "antes" no iPad.
+Status: decisões fechadas em 14/12/2026 (seção 9). Fase 0: galeria de debug entregue (`?gallery=1`) e linha de base do retrato registrada (seção 3.1); falta a paisagem.
 
 ## 1. Objetivo
 
@@ -56,6 +56,25 @@ Originalidade: a referência é de outro jogo. Ela serve de direção de estilo 
 | HUD e poderes | Componentes React; fora de escopo desta rodada | `src/ui/PlayView.tsx` |
 
 Ainda não lidos: `generator.ts` (gerador antigo), `meta/chests.ts` (baús que sorteiam estilos de peça) e `balance.json`.
+
+### 3.1 Linha de base (iPad, Chrome, 14/12/2026)
+
+Galeria (`?gallery=1`), mundo 1, retrato, movimento reduzido ligado e símbolos desligados:
+
+| Cenário | FPS | CPU por quadro |
+|---|---|---|
+| Parada (só redesenha quando algo muda) | 54 | 0,07 ms |
+| Estresse (fundo e tabuleiro redesenhados a cada quadro) | 32 | 0,75 ms |
+
+Leitura: o custo de JavaScript do pior caso é baixo (0,75 ms, contra o orçamento de 12 ms), mas o FPS cai para 32, cerca de 31 ms por quadro. O limite do pior caso é rasterizar e compor as 3 canvases de tela cheia (dpr 2), não o JavaScript. Consequência para o novo visual: o fundo continua estático (redesenhado só no `resize` ou quando muda), com gradientes e blocos desfocados pré-renderizados, e o tabuleiro redesenha só o que muda. A meta passa a ser não piorar o FPS do estresse (32) e manter a CPU em até 12 ms.
+
+Observações do visual atual (capturas da galeria):
+
+- O gelo vaza a cor: a peça turquesa com gelo 15 aparece turquesa; a âmbar com gelo 5 e a dourada com gelo 3 aparecem bege. Confirma R-08.
+- Paredes com X; portas sem seta; porta de gelo como tira azul-clara com o floco e o número.
+- Peças com seta mostram um ícone de seta em um círculo escuro.
+
+Paisagem (captura de uma fase com `IMG_0063`): o tabuleiro aparece centrado numa área de cerca de 1080 px dentro de uma janela de 1440 px, com uma faixa mais escura à direita, e sem HUD visível. Pode ser relayout incompleto depois de girar o iPad ou uma captura de outra tela; a verificar.
 
 ## 4. Direção de arte
 
@@ -134,7 +153,7 @@ Tamanho: P (pequeno), M (médio), G (grande). Cada fase em uma branch e um PR pr
 
 | Fase | Tam. | Entrega | Pronto quando |
 |---|---|---|---|
-| F0 Descoberta e linha de base | P | Leitura do código (feita). Galeria de debug em `?gallery=1`: tabuleiro de teste com as 9 cores, formas, setas, gelo, colunas de paredes e portas, seletor dos 10 mundos e modo estresse com FPS e CPU por quadro (feita). Capturas "antes" no iPad, em retrato e paisagem, da galeria e de uma fase com gelo, setas e paredes, com `?debug=1` para ver FPS (pendente, com o Arthur) | Capturas e números da linha de base registrados neste doc |
+| F0 Descoberta e linha de base | P | Leitura do código (feita). Galeria de debug em `?gallery=1`: tabuleiro de teste com as 9 cores, formas, setas, gelo, colunas de paredes e portas, seletor dos 10 mundos e modo estresse com FPS e CPU por quadro (feita). Linha de base do retrato (feita, seção 3.1). Pendentes, com o Arthur: galeria em paisagem com o modo estresse, uma fase real com gelo, setas e paredes com `?debug=1` (retrato e paisagem) e a conferência do relayout na paisagem | Números e capturas da linha de base registrados neste doc |
 | F1 Tokens de tema e paleta | M | `WorldDef` ampliado; nova `BLOCK_COLORS` com 4 tons; paleta clara e saturada dos 10 mundos para aprovação; tokens de interface | Galeria mostra as 9 cores e os 10 mundos; paleta aprovada |
 | F2 Peça tijolinho | G | Estilo `brick` (corpo, bisel, pinos, sombra sem `shadowBlur`); atlas novo. Remoções: estilos antigos no `Renderer`, `BLOCK_STYLES` e os cartões de peças na loja, `blockStyle` no perfil e em `balance.json`, tipo `BlockStyleId`, estilos de peça nos baús. Salvamento passa para o esquema 3 (remove `blockStyle`, sem zerar progresso). `colorblind` passa a vir desligado. GDD §1 atualizado | AC-VIS-01 e AC-VIS-05 |
 | F3 Cenário | M | Fundo com degradê e blocos desfocados; moldura com cantos e encaixes; piso por mundo; pedra encaixada; portas com seta | AC-VIS-02 e AC-VIS-04 |
@@ -152,7 +171,7 @@ Ordem: F0 → F1 → F2 → F3 → F4 → F6. A F5 depende só da F0 e pode corr
 | AC-VIS-02 | Os 10 mundos têm fundo, piso, moldura e parede coerentes; o Mundo 1 é roxo-azulado | Galeria + revisão do Arthur |
 | AC-VIS-03 | A peça congelada tem a mesma aparência em todas as cores (a cor não vaza); o número é legível; ao derreter a cor é revelada com animação | Galeria + captura |
 | AC-VIS-04 | Seta e cor da porta visíveis; porta de gelo esconde a cor até abrir | Captura |
-| AC-VIS-05 | Tempo médio de quadro dentro de 12 ms, sem queda de FPS durante o arrasto, no iPad (modo estresse da galeria e `?debug=1`) | Galeria + painel de depuração |
+| AC-VIS-05 | No modo estresse da galeria, no iPad, o FPS não fica abaixo da linha de base (32) e a CPU por quadro fica em até 12 ms; sem queda de FPS durante o arrasto (`?debug=1`) | Galeria + painel de depuração |
 | AC-VIS-06 | Movimento reduzido elimina tremor, flashes e estilhaços (usa fade) | Inspeção |
 | AC-VIS-07 | 100% das fases amostradas solúveis; bocas livres suficientes; simetria conforme declarada | Fuzz + testes de propriedade |
 | AC-VIS-08 | Nenhuma requisição externa (fontes, imagens) | Aba de rede |
@@ -162,7 +181,7 @@ Ordem: F0 → F1 → F2 → F3 → F4 → F6. A F5 depende só da F0 e pode corr
 
 | Risco | Mitigação |
 |---|---|
-| Desempenho no iPad (gradientes, sombras e pinos redesenhados a cada quadro) | Atlas pré-renderizado, sombra por cópia deslocada, fundo estático, medir na F0 e na F2 com o modo estresse |
+| Desempenho no iPad: o pior caso é limitado por rasterização e composição das canvases (32 FPS no estresse), não por JavaScript | Fundo estático e pré-renderizado, atlas, sombra por cópia deslocada, redesenhar só o que muda; medir na F2 e na F6 com o modo estresse |
 | Legibilidade: pino, bisel e gelo na mesma peça | Galeria na F0/F1 e revisão antes de fechar a F4 |
 | Peça comum parecida com peça congelada (cores claras de azul e ciano) | Cores de peça longe do azul-claro do gelo; o gelo tem textura, rachaduras e selo numérico |
 | Gelo e Caixote (ME-05) passam a esconder a cor; podem parecer a mesma coisa | Aparências bem distintas (gelo translúcido azul-claro; caixote opaco); definir na F4 |
@@ -188,4 +207,4 @@ Ordem: F0 → F1 → F2 → F3 → F4 → F6. A F5 depende só da F0 e pode corr
 Pendências:
 
 - Caixote (ME-05) e gelo agora escondem a cor: confirmar que o Caixote continua como mecânica e como ele se distingue visualmente do gelo (F4).
-- Capturas "antes" no iPad (F0).
+- Paisagem: galeria com o modo estresse, fase real com `?debug=1` e conferência do relayout depois de girar o iPad (F0).
