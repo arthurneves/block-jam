@@ -16,7 +16,8 @@ import {
   type State,
   type UndoStep,
 } from '../engine';
-import { findHint, hashPositions, type HintSuggestion } from '../engine/solver';
+import { consolidatedHint } from '../engine/hint';
+import { hashPositions, type HintSuggestion } from '../engine/solver';
 import type { AudioEngine } from './audio/AudioEngine';
 import type { ConfettiSystem } from './Confetti';
 import { BoardInput, type ActivePower } from './Input';
@@ -205,7 +206,7 @@ export class GameController {
         avoid.add(hashPositions(step.prevAlive, step.prevX, step.prevY));
       }
     }
-    const hint = findHint(this.state, undefined, avoid);
+    const hint = consolidatedHint(this.state, avoid);
     this.renderer.setHint(hint);
     if (hint) {
       this.usedPower = true;
