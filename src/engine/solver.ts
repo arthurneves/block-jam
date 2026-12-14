@@ -256,9 +256,15 @@ function flushTarget(s: State, b: number, fromX: number, fromY: number): { x: nu
 /**
  * Finds a helpful next macro-move from the current runtime state for the Hint power.
  * `avoid` holds hashes of positions the player already went through in this attempt, so the hint never sends
- * them back to a previous position (no loops).
+ * them back to a previous position (no loops). With `noFallback`, it returns null when the search finds no
+ * progress, instead of suggesting an arbitrary legal move.
  */
-export function findHint(s: State, nodeBudget = 700, avoid?: Set<number>): HintSuggestion | null {
+export function findHint(
+  s: State,
+  nodeBudget = 700,
+  avoid?: Set<number>,
+  noFallback = false
+): HintSuggestion | null {
   if (s.nAlive === 0) return null;
 
   // 1) A piece already flush against its open gate only needs to be pulled out.
@@ -345,6 +351,7 @@ export function findHint(s: State, nodeBudget = 700, avoid?: Set<number>): HintS
   }
 
   if (witnessDirect) return witnessDirect;
+  if (noFallback) return null;
 
   // Last resort: any legal move, preferring one that does not go back to a position already visited.
   let firstAny: HintSuggestion | null = null;
